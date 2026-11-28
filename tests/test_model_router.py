@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from runtime.model_router import ModelRouter, ModelRoutingError
+from runtime.openai_compatible import ProviderUnavailable, RuntimeErrorSafe
 
 ROUTING = {
     "default_profile": "local",
@@ -60,6 +61,62 @@ class ModelRouterTests(unittest.TestCase):
             path.write_text("[]")
             with self.assertRaises(ModelRoutingError):
                 ModelRouter.from_file(path)
+
+    def test_fallback_chain_is_ordered_and_deduplicated(self):
+        routing = dict(ROUTING)
+        routing["fallback_profiles"] = {
+            "remote": ["local"],
+            "local": ["remote"]
+        }
+        router = ModelRouter(routing)
+        self.assertEqual(["remote", "local"], router.profile_chain_for("architect"))
+
+    def test_unknown_fallback_profile_is_rejected(self):
+        routing = dict(ROUTING)
+        routing["fallback_profiles"] = {"remote": ["missing"]}
+        with self.assertRaisesRegex(ModelRoutingError, "Fallbacks must name"):
+            ModelRouter(routing)
+
+    def test_transient_primary_failure_uses_configured_fallback(self):
+        routing = dict(ROUTING)
+        routing["fallback_profiles"] = {"remote": ["local"]}
+        router = ModelRouter(routing)
+        calls = []
+
+        class FakeRuntime:
+            def __init__(self, name):
+                self.name = name
+            def complete(self, **kwargs):
+                calls.append(self.name)
+                if self.name == "remote":
+                    raise ProviderUnavailable("temporarily unavailable")
+                return {"selected": self.name}
+
+        def runtime_for_profile(name):
+            return FakeRuntime(name)
+
+        with patch.object(router, "runtime_for_profile", side_effect=runtime_for_profile):
+            result = router.complete("architect", system_prompt="system", user_prompt="task")
+        self.assertEqual({"selected": "local"}, result)
+        self.assertEqual(["remote", "local"], calls)
+
+    def test_non_transient_error_does_not_trigger_fallback(self):
+        routing = dict(ROUTING)
+        routing["fallback_profiles"] = {"remote": ["local"]}
+        router = ModelRouter(routing)
+        calls = []
+
+        class FakeRuntime:
+            def __init__(self, name):
+                self.name = name
+            def complete(self, **kwargs):
+                calls.append(self.name)
+                raise RuntimeErrorSafe("authentication failed")
+
+        with patch.object(router, "runtime_for_profile", side_effect=lambda name: FakeRuntime(name)):
+            with self.assertRaisesRegex(RuntimeErrorSafe, "authentication failed"):
+                router.complete("architect", system_prompt="system", user_prompt="task")
+        self.assertEqual(["remote"], calls)
 
 
 if __name__ == "__main__":
