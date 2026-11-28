@@ -13,6 +13,26 @@
     "MPL-2.0",
     "EPL-2.0"
   ],
-  "decision_rule": "Only exact SPDX identifiers listed here are admitted automatically. Expressions, custom names, missing identifiers, and all other identifiers require human review and fail CI.",
-  "scope_note": "This is a deliberately narrow machine-enforced allowlist, not the complete OSI-approved licence catalogue. The exact upstream component version and licence text must still be reviewed."
+  "component_overrides": [
+    {
+      "name": "actions/checkout",
+      "versions": ["3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"],
+      "spdx_id": "MIT",
+      "evidence": "https://github.com/actions/checkout/blob/main/LICENSE"
+    },
+    {
+      "name": "actions/setup-python",
+      "versions": ["6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "v7.1.0"],
+      "spdx_id": "MIT",
+      "evidence": "https://github.com/actions/setup-python/blob/main/LICENSE"
+    },
+    {
+      "name": "actions/upload-artifact",
+      "versions": ["ea165f8d65b6e75b540449e92b4886f43607fa02"],
+      "spdx_id": "MIT",
+      "evidence": "https://github.com/actions/upload-artifact/blob/main/LICENSE"
+    }
+  ],
+  "decision_rule": "Only exact SPDX identifiers listed here or exact component/version matches with reviewed upstream evidence are admitted automatically. Expressions, custom names, missing identifiers, and all other identifiers fail CI.",
+  "scope_note": "This is a deliberately narrow machine-enforced allowlist, not the complete OSI-approved licence catalogue. Exact upstream component versions and licence text still require human review."
 }
