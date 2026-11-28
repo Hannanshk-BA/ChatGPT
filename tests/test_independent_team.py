@@ -67,6 +67,39 @@ class IndependentTeamTests(unittest.TestCase):
         self.assertEqual("awaiting-human-approval", states["backend"])
         self.assertEqual("blocked-by-dependencies", states["qa"])
 
+
+    def test_worker_failure_preserves_independent_success_and_blocks_dependents(self):
+        def invoke_for_agent(agent_id, system, user):
+            if agent_id == "backend-engineer":
+                raise TimeoutError("provider timed out")
+            return dict(RESULT)
+
+        report = run_independent_team(
+            plan=PLAN, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates={"implementation"}, invoke_for_agent=invoke_for_agent,
+            max_workers=2)
+        states = {item["task_id"]: item["state"] for item in report["tasks"]}
+        self.assertEqual("completed", states["frontend"])
+        self.assertEqual("failed", states["backend"])
+        self.assertEqual("blocked-by-dependencies", states["qa"])
+        self.assertEqual(1, report["worker_count"])
+        self.assertEqual(1, report["failed_count"])
+
+    def test_invalid_worker_output_is_recorded_without_losing_other_results(self):
+        def invoke_for_agent(agent_id, system, user):
+            if agent_id == "backend-engineer":
+                return {"not": "the required schema"}
+            return dict(RESULT)
+
+        report = run_independent_team(
+            plan=PLAN, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates={"implementation"}, invoke_for_agent=invoke_for_agent,
+            max_workers=2)
+        backend = next(item for item in report["tasks"] if item["task_id"] == "backend")
+        self.assertEqual("failed", backend["state"])
+        self.assertEqual("invalid-structured-result", backend["error"])
+        self.assertEqual(1, report["worker_count"])
+
     def test_patch_validation_rejects_traversal_and_delete(self):
         self.assertTrue(validate_patch_proposals(
             {"patches":[{"path":"../secret.txt","action":"create","content":"x"}]}, self.root))
