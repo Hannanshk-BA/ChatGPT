@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.5  
+**Version:** 0.6  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -179,7 +179,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 1. **Resolved for Gate A:** Hybrid platform — hosted dashboard with a local execution agent. The dashboard provides project management, visibility, approvals, and collaboration; the local agent performs bounded repository/workspace operations under explicit user authorization.
 2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
 3. **Resolved for Gate A:** Use a provider-neutral repository connector architecture, with GitHub implemented first. GitLab and Bitbucket are future adapters, not day-one MVP integrations.
-4. Which model providers must be supported at launch, and should users bring their own API keys?
+4. **Resolved for Gate A:** Support both BYOK and platform-managed model access. The initial provider list, key-storage approach, billing/usage limits, and provider-specific terms remain implementation decisions requiring review.
 5. Should project data remain local by default, or may the hosted service store prompts, source snippets, and artifacts?
 6. What is the initial hosting and operating budget?
 7. Which project sizes and expected concurrent agent tasks should the MVP support?
