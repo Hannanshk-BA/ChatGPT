@@ -55,13 +55,6 @@ class OrchestrationPlannerTests(unittest.TestCase):
         errors = MODULE.validate_plan(plan, self.registry)
         self.assertTrue(any("depends_on must be an array" in e for e in errors))
 
-    def test_rejects_malformed_dependency_list_without_crashing(self):
-        plan = {"tasks":[
-            {"id":"task-one","agent":"architect","status":"backlog","depends_on":42,"approval_gate":"none"}
-        ]}
-        errors = MODULE.validate_plan(plan, self.registry)
-        self.assertTrue(any("depends_on must be an array" in e for e in errors))
-
 
 if __name__ == "__main__":
     unittest.main()
