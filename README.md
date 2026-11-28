@@ -18,7 +18,7 @@ A reusable, human-governed engineering framework for designing, building, testin
 3. Read [the architecture standard](standards/architecture.md) and [design system standard](standards/design-system.md).
 4. Use the role files in [agents/](agents/) to delegate specialist reviews or work.
 5. Review the [technology catalogue](docs/technology-catalogue.md) and structured [tool inventory](catalogue/tools.json).
-6. Use [the licence policy](standards/licensing.md) before adopting any tool, library, model, template, or asset.
+6. Read [the orchestration guide](docs/agent-orchestration.md) and review the [agent registry](orchestration/agents.json) and [example work plan](orchestration/work-items.example.json).\n7. Use [the licence policy](standards/licensing.md) before adopting any tool, library, model, template, or asset.
 
 ## Specialist roles
 
@@ -42,7 +42,7 @@ agents/       Specialist role instructions
 catalogue/    Structured technology inventory
 docs/         Workflow and reusable project artefacts
 policies/     Approval and change-control policies
-scripts/      Local validation utilities
+orchestration/ Agent registry, task contracts, and shared project context\nscripts/      Local validation and planning utilities
 standards/    Engineering, design, security, testing and licence standards
 templates/    Reusable briefs and decision records
 tests/        Tests for toolkit utilities
@@ -52,7 +52,7 @@ tests/        Tests for toolkit utilities
 
 Run `python scripts/verify_catalogue.py` to validate local catalogue metadata. This is a fail-closed check against a small reviewed SPDX allowlist; it does not fetch upstream licences or replace a version-specific human review.
 
-## Important execution boundary
+## Agent orchestration planner\n\nRun `python scripts/orchestrate.py` to validate the example work plan and print tasks that are ready, blocked by dependencies, or awaiting human approval. Supply a different plan with `--plan path/to/plan.json`; record an explicitly approved gate with `--approved-gate scope` (repeat the option for multiple gates). The planner is read-only: it does not invoke AI agents, change task state, edit application files, or perform external actions. See [the orchestration guide](docs/agent-orchestration.md).\n\n## Important execution boundary
 
 ChatGPT's GitHub connection can help inspect and edit repository content when the connected workflow permits it. A GitHub connector alone does not provide a running terminal, browser preview, local development server, or test runner. Execute builds and tests through an approved Codex environment, a local environment, or CI runner. Treat CI output as evidence; do not claim tests passed unless they were actually run.
 
