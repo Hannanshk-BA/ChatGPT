@@ -1,6 +1,6 @@
 # ADR-002: Separate Hosted Control Plane from Local Execution Plane
 
-- **Status:** Proposed for Gate B approval
+- **Status:** Accepted
 - **Date:** 2026-11-28
 - **Decision owner:** Human product owner
 
@@ -57,4 +57,4 @@ The hosted control plane must enforce project roles and approval gates independe
 - **Local-only application:** rejected because the selected product includes a hosted dashboard and shared project control plane.
 - **Single undifferentiated service:** rejected because it obscures trust boundaries and makes least-privilege enforcement harder.
 
-This ADR remains proposed until the human product owner approves Gate B.
+This ADR was accepted through the human product owner's merge of the Gate B architecture proposal on 2026-11-28. Vendor-specific and implementation decisions remain subject to their own review.
