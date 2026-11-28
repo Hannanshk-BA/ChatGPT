@@ -1,29 +1,25 @@
-# SBOM and Vulnerability Scanning
+# Automated Licence Compliance
 
-## CI workflow
+## CI gate
 
-`.github/workflows/dependency-supply-chain.yml`:
+The dependency supply-chain workflow runs `scripts/check_licenses.py` against the generated CycloneDX SBOM and the reviewed `policies/approved-licenses.json` allowlist. It writes `license-compliance-report.json` and uploads that report with the SBOM.
 
-- Generates a CycloneDX JSON SBOM from the repository source using Syft.
-- Installs Syft and Grype from pinned official release archives and verifies each archive with a fixed SHA-256 digest before execution.
-- Scans the generated SBOM with Grype and fails the job for known vulnerabilities rated High or Critical.
-- Uploads the SBOM as a 30-day GitHub Actions artifact.
-- Uses read-only repository permissions and SHA-pinned GitHub Actions.
+The gate is deliberately fail-closed:
 
-Syft and Grype are Apache-2.0 licensed. Their release versions and checksums are deliberately pinned; updates require a reviewed version and checksum change.
+- Every SBOM component must contain exactly one explicit SPDX licence identifier.
+- Only exact identifiers in the allowlist pass.
+- Missing identifiers, custom `LicenseRef` identifiers, licence names without SPDX IDs, expressions (including `OR` expressions), malformed entries, and unlisted identifiers fail.
+- The SBOM root project in `metadata.component` is not treated as a third-party component.
+- An empty component list passes but is reported explicitly as zero components; it is not proof of a complete dependency inventory.
 
-## Current dependency inventory
+## Allowlist governance
 
-The source-level inventory currently finds no third-party Python runtime dependencies. The SBOM may therefore contain no application package components. This is an expected result, not evidence that every external runtime environment or optional operator-supplied command has been inventoried.
+The allowlist is intentionally narrower than the full OSI catalogue. Its initial entries are MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, and EPL-2.0. They are cross-checked against the official [OSI Approved Licences list](https://opensource.org/licenses) and the [SPDX licence list](https://spdx.org/licenses/).
 
-The workflow scans what Syft discovers in the checked-out repository. It does not scan a deployed image, the GitHub runner's entire operating system, external model providers, or arbitrary commands configured by an operator.
+Adding an identifier requires a reviewed change to the policy file with evidence. OSI approval alone does not replace checking the exact upstream project/version, notices, patent terms, feature/add-on coverage, and transitive dependencies. Any source-available, custom, field-of-use-restricted, Commons-Clause-style, or proprietary paid add-on remains excluded from the core toolkit.
 
-## Vulnerability threshold
+## Scope and limitations
 
-The CI gate fails on High or Critical findings. Lower-severity findings remain visible in the Grype output for review. Vulnerability databases are updated by the tool at run time; a scan can be affected by upstream database availability.
+This gate evaluates only the components and licence metadata present in the generated SBOM. Syft's source-directory scan may not capture every runtime environment, operator-supplied command, hosted service, model weight, dataset, font, icon, image, or other asset. The report records these limitations. It does not independently fetch upstream licence files or provide legal advice. Human review remains mandatory before adopting a dependency.
 
-## Licence compliance boundary
-
-An SBOM is an inventory and evidence input, not automatic OSI approval. Every discovered dependency and transitive component must still be checked against `standards/licensing.md`, including exact version, SPDX identifier, upstream licence text, and any optional feature/add-on terms. Unknown or non-OSI-approved licences must not be admitted to the core toolkit.
-
-Because the current Python source has no third-party runtime dependencies, a package-level licence allowlist gate would currently have no package records to evaluate. Add a machine-enforced licence gate alongside the first actual runtime dependency, using the resolved lockfile and reviewed SPDX licence identifiers. Do not infer licence approval from a package name or SBOM presence.
+When a real runtime package manager and lockfile are introduced, the same review must cover the complete resolved/transitive dependency set. Missing or ambiguous package metadata must not be silently treated as approved.
