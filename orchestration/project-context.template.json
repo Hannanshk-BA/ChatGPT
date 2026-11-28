@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Replace with project name",
+    "problem": "",
+    "target_users": [],
+    "goals": [],
+    "non_goals": [],
+    "constraints": {
+      "licence_policy": "OSI-approved-only",
+      "deployment_preference": "self-hosted-first",
+      "budget_notes": "",
+      "data_sensitivity": "not-assessed"
+    }
+  },
+  "decisions": [],
+  "assumptions": [],
+  "open_questions": [],
+  "approved_gates": [],
+  "risks": [],
+  "integration_inventory": [],
+  "last_updated": "YYYY-MM-DD"
+}

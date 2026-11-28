@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "agents": [
+    {"id":"product-planner","role_file":"agents/product-planner.md","capabilities":["requirements","user-journeys","acceptance-criteria","backlog"],"can_write_code":false,"approval_required_for":["scope-finalization"]},
+    {"id":"architect","role_file":"agents/architect.md","capabilities":["architecture","api-contracts","data-model","adr","risk-analysis"],"can_write_code":false,"approval_required_for":["architecture-decision"]},
+    {"id":"ui-ux-designer","role_file":"agents/ui-ux-designer.md","capabilities":["information-architecture","design-tokens","responsive-design","accessibility-design","interaction-states"],"can_write_code":false,"approval_required_for":["design-direction"]},
+    {"id":"frontend-engineer","role_file":"agents/frontend-engineer.md","capabilities":["frontend","components","accessibility-implementation","frontend-tests"],"can_write_code":true,"approval_required_for":["dependency-addition","broad-implementation"]},
+    {"id":"backend-engineer","role_file":"agents/backend-engineer.md","capabilities":["backend","api","database","integrations","backend-tests"],"can_write_code":true,"approval_required_for":["dependency-addition","schema-migration","production-data-change"]},
+    {"id":"security-reviewer","role_file":"agents/security-reviewer.md","capabilities":["threat-model","security-review","privacy-review","supply-chain-review"],"can_write_code":false,"approval_required_for":["risk-acceptance"]},
+    {"id":"qa-engineer","role_file":"agents/qa-engineer.md","capabilities":["test-plan","unit-tests","integration-tests","e2e-tests","regression"],"can_write_code":true,"approval_required_for":["test-environment-with-side-effects"]},
+    {"id":"code-reviewer","role_file":"agents/code-reviewer.md","capabilities":["diff-review","maintainability-review","correctness-review","release-readiness"],"can_write_code":false,"approval_required_for":["merge-recommendation"]}
+  ]
+}
