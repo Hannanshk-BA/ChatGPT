@@ -43,7 +43,7 @@ python scripts/apply_agent_proposals.py artifacts/agent-proposals.json \
   --task-id frontend-implementation
 ```
 
-The script prints selected proposals and requires typing `APPLY`. Only selected task IDs are applied. Updates require the exact SHA-256 from proposal time, preventing stale overwrites. Review the resulting diff and run tests before committing. This only changes the local workspace; it does not push, merge, or deploy.
+The script prints selected proposals and requires typing `APPLY`. Only selected task IDs are applied. Before writing, the applier checks every selected patch, rejects paths proposed by multiple selected tasks, and verifies all update hashes. A conflict or stale hash stops the entire selected batch before the first file is written. Updates require the exact SHA-256 from proposal time, preventing stale overwrites. Review the resulting diff and run tests before committing. This only changes the local workspace; it does not push, merge, or deploy.
 
 ## Safety
 
@@ -53,3 +53,4 @@ The script prints selected proposals and requires typing `APPLY`. Only selected 
 - Patches are proposals until a human explicitly applies them.
 - No deletes, shell commands, package installs, secrets, migrations, CI permission edits, commits, pushes, merges, or deployments are available to workers.
 - Model output is untrusted and requires correctness, security, licence, and scope review.
+- Selected patch batches are preflighted; duplicate cross-agent paths and stale updates reject the batch before writes begin.
