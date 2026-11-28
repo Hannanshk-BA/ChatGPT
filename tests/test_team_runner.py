@@ -2,7 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from runtime.team_runner import TeamRunError, run_team, validate_team_plan
+from runtime.openai_compatible import RuntimeErrorSafe
+from runtime.team_runner import run_team, validate_team_plan
 
 AGENTS = {"agents": [
     {"id":"product-planner","role_file":"agents/product-planner.md"},
@@ -61,6 +62,16 @@ class TeamRunnerTests(unittest.TestCase):
             {"id":"a","title":"A","agent":"architect","depends_on":["b"],"approval_gate":"none"},
             {"id":"b","title":"B","agent":"architect","depends_on":["a"],"approval_gate":"none"}]}
         self.assertTrue(any("cycle" in e for e in validate_team_plan(cycle, AGENTS)))
+
+    def test_skips_tasks_already_marked_done(self):
+        plan = {"tasks":[{"id":"scope","title":"Already done","agent":"product-planner",
+                          "status":"done","depends_on":[],"approval_gate":"scope"}]}
+        calls = []
+        report = run_team(plan=plan, registry=AGENTS, project_context=CONTEXT,
+                          root=self.root, approved_gates=set(),
+                          invoke=lambda system, user: calls.append(user) or RESULT)
+        self.assertEqual([], calls)
+        self.assertEqual("already-done", report["tasks"][0]["state"])
 
     def test_rejects_bad_model_output(self):
         def bad_invoke(system, user):
