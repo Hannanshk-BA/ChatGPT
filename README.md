@@ -77,6 +77,8 @@ Run `python scripts/run_supervisor.py --brief path/to/project-brief.json` for a 
 
 Run `python scripts/validate_agent_workspace.py <proposal-file> --task-id <task-id>` to apply selected proposals in a disposable copy and run the commands in `.ai-toolkit-validation.example.json`. The source checkout is not modified. Configure project-specific formatting, lint, type, unit, integration, build, accessibility, and E2E commands in a reviewed validation config. See [isolated validation guide](docs/isolated-validation.md).
 
+For end-to-end supervisor integration, run `python scripts/validate_supervisor_report.py <supervisor-report> --task-id <task-id>` to select proposals directly from the supervisor's consolidated review bundle and validate them in the same disposable workspace. See [the supervisor validation bridge guide](docs/supervisor-validation-bridge.md).
+
 ## Important execution boundary
 
 A GitHub connection alone does not provide a running terminal, browser preview, local development server, or test runner. Run the scripts and tests in an approved local/Codex environment or CI runner. Treat model output as untrusted analysis, not evidence that code was changed or tests passed.
