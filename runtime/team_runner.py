@@ -100,6 +100,12 @@ def run_team(
 
     for task in plan["tasks"]:
         task_id = task["id"]
+        if task.get("status") == "done":
+            records.append({"task_id": task_id, "agent": task["agent"], "state": "already-done"})
+            continue
+        if task.get("status", "backlog") not in {"backlog", "ready"}:
+            records.append({"task_id": task_id, "agent": task["agent"], "state": "not-scheduled"})
+            continue
         dependencies = task.get("depends_on", [])
         unfinished = [
             dep for dep in dependencies
