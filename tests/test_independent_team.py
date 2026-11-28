@@ -17,7 +17,7 @@ PLAN = {"project":"Independent workers test","tasks":[
     {"id":"backend","title":"Build backend slice","agent":"backend-engineer",
      "status":"ready","depends_on":[],"approval_gate":"implementation"},
     {"id":"qa","title":"Review both slices","agent":"qa-engineer",
-     "status":"backlog","depends_on":["frontend","backend"],"approval_gate":"none"}
+     "status":"ready","depends_on":["frontend","backend"],"approval_gate":"none"}
 ]}
 CONTEXT = {"project":{"name":"Demo"}}
 RESULT = {"status":"completed","summary":"Reviewed","outputs":["analysis"],
@@ -99,6 +99,22 @@ class IndependentTeamTests(unittest.TestCase):
         self.assertEqual("failed", backend["state"])
         self.assertEqual("invalid-structured-result", backend["error"])
         self.assertEqual(1, report["worker_count"])
+
+
+    def test_backlog_tasks_are_not_dispatched_even_when_gate_is_approved(self):
+        plan = {"project": "Demo", "tasks": [
+            {"id": "later", "title": "Later task", "agent": "frontend-engineer",
+             "status": "backlog", "depends_on": [], "approval_gate": "implementation"}
+        ]}
+        calls = []
+        def invoke_for_agent(agent_id, system, user):
+            calls.append(agent_id)
+            return dict(RESULT)
+        report = run_independent_team(
+            plan=plan, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates={"implementation"}, invoke_for_agent=invoke_for_agent)
+        self.assertEqual([], calls)
+        self.assertEqual("backlog", report["tasks"][0]["state"])
 
     def test_patch_validation_rejects_traversal_and_delete(self):
         self.assertTrue(validate_patch_proposals(

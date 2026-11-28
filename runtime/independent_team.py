@@ -172,12 +172,14 @@ def run_independent_team(
     records: list[dict[str, Any]] = []
     pending = {
         task["id"] for task in plan["tasks"]
-        if task.get("status", "backlog") in {"backlog", "ready"}
+        if task.get("status", "backlog") == "ready"
     }
     for task in plan["tasks"]:
         if task.get("status") == "done":
             completed.add(task["id"])
             records.append({"task_id": task["id"], "agent": task["agent"], "state": "already-done"})
+        elif task.get("status", "backlog") == "backlog":
+            records.append({"task_id": task["id"], "agent": task["agent"], "state": "backlog"})
 
     while pending:
         ready: list[dict[str, Any]] = []

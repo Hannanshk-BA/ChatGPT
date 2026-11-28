@@ -8,7 +8,7 @@ The engineering supervisor is a planning and coordination layer over the existin
 2. The supervisor validates task IDs, agent IDs, dependencies, cycles, risk labels, and approval gates.
 3. Tasks with unapproved gates remain in `awaiting-human-approval`; they are not sent to worker agents.
 4. Tasks whose gates are explicitly approved are dispatched to independent specialist requests. Dependency waves are respected and workers run concurrently within the configured limit.
-5. The supervisor consolidates the plan, task outcomes, failures, blocked work, and approval status into one JSON report.
+5. The supervisor consolidates the plan, task outcomes, failures, blocked work, patch proposals, cross-agent file conflicts, and quality-review status into one JSON report. Its default output is stdout; it does not write a report file into the repository unless you explicitly supply `--output`.
 
 ## Prepare a brief
 
@@ -33,7 +33,7 @@ python scripts/run_supervisor.py \
   --workers 4
 ```
 
-Add `--allow-remote-endpoint` only when the selected remote profile is explicitly approved in the routing configuration and its privacy, retention, model terms, and costs have been reviewed. The default report path is `artifacts/supervisor-report.json`; override it with `--output`.
+Add `--allow-remote-endpoint` only when the selected remote profile is explicitly approved in the routing configuration and its privacy, retention, model terms, and costs have been reviewed. The report is printed to stdout by default. Use `--output ./review/supervisor-report.json` only if you explicitly want a report file written to that path.
 
 The planner uses the `product-planner` route. Each worker uses its own configured agent route and the existing provider failover rules.
 
@@ -44,8 +44,11 @@ The planner uses the `product-planner` route. Each worker uses its own configure
 - Only gates passed with repeated `--approved-gate` flags are eligible for execution.
 - A downstream task remains blocked until its prerequisites have completed.
 - A worker response is a proposal, not an approval.
+- Patch proposals are consolidated into one review bundle. Same-file proposals from different agents are flagged as conflicts.
+- Security, QA, and code-review roles are reported as quality gates; missing or incomplete reviews prevent a ready-for-release recommendation.
 - Patch proposals still require separate human review and explicit application through `scripts/apply_agent_proposals.py`.
-- The supervisor cannot commit, push, merge, deploy, change secrets, or directly write repository files.
+- The workflow never authorizes `main` changes, merging, or deployment. The human must review the PR and explicitly merge it in GitHub.
+- The supervisor cannot commit, push, merge, deploy, change secrets, or directly write repository files. The default CLI report goes to stdout and does not create a file in the repository.
 
 ## Limits
 
