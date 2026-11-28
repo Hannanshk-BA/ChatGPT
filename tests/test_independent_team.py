@@ -17,7 +17,7 @@ PLAN = {"project":"Independent workers test","tasks":[
     {"id":"backend","title":"Build backend slice","agent":"backend-engineer",
      "status":"ready","depends_on":[],"approval_gate":"implementation"},
     {"id":"qa","title":"Review both slices","agent":"qa-engineer",
-     "status":"backlog","depends_on":["frontend","backend"],"approval_gate":"none"}
+     "status":"ready","depends_on":["frontend","backend"],"approval_gate":"none"}
 ]}
 CONTEXT = {"project":{"name":"Demo"}}
 RESULT = {"status":"completed","summary":"Reviewed","outputs":["analysis"],
