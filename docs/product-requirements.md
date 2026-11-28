@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -11,7 +11,7 @@
 
 The AI Engineering Toolkit helps a human project owner plan, coordinate, validate, and review software-engineering work produced by independent specialist AI agents. It aims to make complex application delivery more structured and auditable without giving AI agents authority to approve their own work, merge code, or deploy software.
 
-The current implementation is a Python CLI and GitHub-based workflow. This PRD describes the product direction and a possible user-facing experience; it does not imply that a hosted SaaS interface is already implemented.
+The current implementation is a Python CLI and GitHub-based workflow. The selected product direction is a hybrid: a hosted dashboard paired with a locally installed execution agent. This is a product decision, not a claim that either component is already implemented.
 
 ## 2. Problem statement
 
@@ -176,7 +176,7 @@ These are targets to validate, not current performance claims:
 
 These are deliberately unresolved; do not silently turn them into product decisions.
 
-1. Is the initial target a local-first desktop/CLI companion, a hosted SaaS, or a hybrid?
+1. **Resolved for Gate A:** Hybrid platform — hosted dashboard with a local execution agent. The dashboard provides project management, visibility, approvals, and collaboration; the local agent performs bounded repository/workspace operations under explicit user authorization.
 2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
 3. Should GitHub be the only repository provider in MVP, or should GitLab/Bitbucket be designed into the first connector contract?
 4. Which model providers must be supported at launch, and should users bring their own API keys?
