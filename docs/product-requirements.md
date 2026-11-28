@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.9  
+**Version:** 0.10  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -32,7 +32,7 @@ The product serves solo developers first while supporting a progression to small
 |---|---|---|
 | Project owner | Define project, approve gates, inspect progress, decide release | Full project administration and approval authority |
 | Contributor | Supply context, review assigned work, comment on proposals | Project-scoped access as granted by owner |
-| Reviewer | Assess design, code, security, quality, or release evidence | Review and comment; no automatic merge authority |
+| Reviewer | Assess design, code, security, quality, or release evidence | View project review materials, comment, provide feedback, and record review decisions; cannot approve major gates, change project scope, merge, or release |
 | Specialist agent | Perform bounded specialist analysis and propose work | Task-scoped inputs/outputs; no independent approval or release authority |
 | Platform operator | Maintain service health and policy | Operational access separated from customer project content |
 
@@ -184,7 +184,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 5. **Resolved for Gate A:** Offer hybrid, user-selectable data handling. Users can choose hosted persistence or local-first/local-only handling, subject to clearly documented feature differences, data flows, synchronization behavior, retention, and deletion controls.
 6. **Resolved for Gate A:** Initial hosting and operating budget target is USD $25–$100 per month. Treat this as a planning constraint, not a guaranteed operating-cost estimate; model provider usage separately and validate capacity, security, backups, and observability within the budget.
 7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
-8. What should the user experience be for a reviewer who is not a project owner?
+8. **Resolved for Gate A:** A reviewer can view review materials, add comments and feedback, and record review decisions, but cannot approve major gates. The project owner retains final approval authority.
 9. Is a web-based diff viewer sufficient initially, or is a browser editor required later?
 10. Which export formats and retention defaults are required?
 
