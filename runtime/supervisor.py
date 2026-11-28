@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from runtime.independent_team import (
-    IndependentRunError, run_independent_team, validate_independent_plan,
+    IndependentRunError, find_patch_conflicts, run_independent_team, validate_independent_plan,
 )
 
 MAX_SUPERVISOR_TASKS = 24
@@ -106,11 +106,15 @@ def run_supervisor(
         invoke_for_agent=invoke_for_agent,
         max_workers=max_workers,
     )
+    review_bundle = build_review_bundle(report)
+    quality_gates = build_quality_gates(raw_plan, report)
     return {
         "project": raw_plan["project"],
         "supervisor": "engineering-supervisor-v1",
         "plan": raw_plan,
         "execution": report,
+        "review_bundle": review_bundle,
+        "quality_gates": quality_gates,
         "summary": {
             "planned_tasks": len(raw_plan["tasks"]),
             "completed_or_proposed": sum(
@@ -128,5 +132,8 @@ def run_supervisor(
             ),
         },
         "human_review_required": True,
-        "side_effects": "No repository writes, commits, pushes, merges, or deployments.",
+        "main_branch_mutation": False,
+        "merge_authorized": False,
+        "deployment_authorized": False,
+        "side_effects": "No repository writes, commits, pushes, merges, or deployments. Worker changes remain proposals until separately approved and applied by a human.",
     }
