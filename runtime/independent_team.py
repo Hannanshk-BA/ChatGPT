@@ -151,6 +151,7 @@ def run_independent_team(
     root: Path,
     approved_gates: set[str],
     invoke: Callable[[str, str], dict[str, Any]] | None = None,
+    invoke_for_agent: Callable[[str, str, str], dict[str, Any]] | None = None,
     max_workers: int = 4,
 ) -> dict[str, Any]:
     """Run independent tasks concurrently in isolated request contexts.
@@ -195,7 +196,7 @@ def run_independent_team(
         if not ready:
             break
         ready.sort(key=lambda item: item["id"])
-        if invoke is None:
+        if invoke is None and invoke_for_agent is None:
             for task in ready:
                 records.append({"task_id": task["id"], "agent": task["agent"],
                                 "state": "ready-for-independent-worker"})
@@ -219,10 +220,13 @@ def run_independent_team(
         prepared = [prepare(task) for task in ready]
         wave_results: dict[str, dict[str, Any]] = {}
         with ThreadPoolExecutor(max_workers=min(max_workers, len(prepared))) as pool:
-            future_map = {
-                pool.submit(invoke, system, user): task
-                for task, system, user in prepared
-            }
+            future_map = {}
+            for task, system, user in prepared:
+                if invoke_for_agent is not None:
+                    future = pool.submit(invoke_for_agent, task['agent'], system, user)
+                else:
+                    future = pool.submit(invoke, system, user)
+                future_map[future] = task
             for future in as_completed(future_map):
                 task = future_map[future]
                 result = future.result()
@@ -257,7 +261,7 @@ def run_independent_team(
 
     return {
         "project": plan.get("project"),
-        "mode": "dry-run" if invoke is None else "independent-workers",
+        "mode": "dry-run" if invoke is None and invoke_for_agent is None else "independent-workers",
         "worker_count": len(outputs),
         "tasks": records,
         "patches_require_human_review": True,
