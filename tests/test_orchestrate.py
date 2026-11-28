@@ -24,7 +24,7 @@ class OrchestrationPlannerTests(unittest.TestCase):
     def test_tasks_wait_for_dependencies_and_gate_approval(self):
         schedule = MODULE.build_schedule(self.plan)
         by_id = {item["id"]: item for item in schedule}
-        self.assertEqual("ready-to-assign", by_id["define-product-scope"]["state"])
+        self.assertEqual("awaiting-human-approval", by_id["define-product-scope"]["state"])
         self.assertEqual("blocked-by-dependencies", by_id["design-system"]["state"])
         approved = MODULE.build_schedule(self.plan, {"scope"})
         approved_by_id = {item["id"]: item for item in approved}
@@ -47,6 +47,13 @@ class OrchestrationPlannerTests(unittest.TestCase):
             {"id":"task-one","agent":"architect","status":"backlog","depends_on":["missing-task"],"approval_gate":"none"}
         ]}
         self.assertTrue(any("unknown dependency" in e for e in MODULE.validate_plan(plan, self.registry)))
+
+    def test_rejects_malformed_dependency_list_without_crashing(self):
+        plan = {"tasks":[
+            {"id":"task-one","agent":"architect","status":"backlog","depends_on":42,"approval_gate":"none"}
+        ]}
+        errors = MODULE.validate_plan(plan, self.registry)
+        self.assertTrue(any("depends_on must be an array" in e for e in errors))
 
     def test_rejects_malformed_dependency_list_without_crashing(self):
         plan = {"tasks":[
