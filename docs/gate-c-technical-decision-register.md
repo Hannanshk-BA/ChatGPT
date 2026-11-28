@@ -28,7 +28,7 @@ Decision rules:
 | ID | Decision area | Recommended starting point (not approved) | Status |
 |---|---|---|---|
 | C-01 | Identity and MFA | Supabase Auth as preferred identity direction; subject to security, pricing and region validation; define MFA/passkeys policy before launch | Direction selected; validation open |
-| C-02 | Hosting | Render small Python web service + background worker; keep provider adapter portable | Open |
+| C-02 | Hosting | Provisional split: Render Singapore for Python application compute + Supabase Mumbai for Auth/Postgres/core storage; Cloudflare optional edge layer | Direction selected; validation open |
 | C-03 | Database | Managed PostgreSQL; evaluate Render Postgres and Supabase Postgres | Open |
 | C-04 | Queue and scheduling | PostgreSQL-backed durable job table initially; avoid a separate broker until measured need | Open |
 | C-05 | Artifact storage | S3-compatible object storage behind an adapter; local-only remains local | Open |
@@ -62,28 +62,54 @@ Decision rules:
 
 ## 4. C-02 — Hosting and deployment
 
-### Candidate A: Render (recommended to price-test first)
-- Official pricing currently lists a small web service at **$7/month** and the smallest paid Postgres instance at **$6/month**; a second small background worker is also approximately **$7/month** at the listed starter size.
-- A simple web + worker + small Postgres baseline is therefore approximately **$20/month**, before storage, backups/add-ons, bandwidth, monitoring, tax and any plan upgrades.
-- Render's Hobby workspace is listed at $0/month, but compute is billed separately and the free tier has limitations.
-- Benefits: Python services and background workers are directly supported; conventional deployment model.
-- Risks: production database resilience, backup/restore features, region selection, bandwidth and operational add-ons can increase total cost. A 512 MB starter service may be too constrained for some workloads.
+**Human decision (2026-11-28):** Choose a split deployment as the provisional hosting direction:
+- Render Singapore for the conventional Python API and background-worker compute.
+- Supabase Mumbai (`ap-south-1`) for Auth, primary PostgreSQL and core Storage.
+- Cloudflare remains an optional edge layer (DNS/CDN/protection and potentially R2); it is not selected as the primary application host.
 
-### Candidate B: Supabase platform
-- Pro plan currently starts at **$25/month** and includes a Postgres project, 7-day daily backups and 100 GB file storage; the first Micro compute instance is covered by the plan's $10 monthly compute credit according to the pricing page.
-- Additional compute, egress, storage, projects, logs and optional backup/PITR features can add cost.
-- Benefits: integrated Postgres, Auth, storage and API features; fewer vendors.
-- Risks: one plan can consume much of the initial monthly budget; platform coupling; service features and limits must be checked against local-only requirements.
+This records a preferred direction only. It is **not** final vendor approval, procurement approval, or authorization to create services, credentials or deployments.
 
-### Candidate C: Cloudflare Workers
-- Workers Paid currently starts at **$5/month** with usage-based charges and no additional data-transfer charge for Workers throughput/egress, according to official pricing.
-- Benefits: low entry price, edge distribution, useful object/edge primitives.
-- Risks: the Python application and persistent task/agent communication model need a compatibility proof; D1/Queues/Durable Objects would create a more platform-specific architecture. Do not choose solely on the $5 headline price.
+### Evidence checked (2026-11-28)
 
-**Proposed direction:** Render is the easiest conventional Python baseline to test against the budget; Supabase is the integrated alternative; Cloudflare is an architectural alternative requiring a proof of compatibility. No provider is selected.
+**Render**
+- Render's official regions page lists Oregon, Ohio, Virginia, Frankfurt and Singapore; it does not currently list an India region.
+- Render supports Python web services and background workers. Its current pricing page lists the smallest paid service/worker compute at $7/month each (512 MB RAM, less than 1 CPU); workspace plan fees and any datastore charges are separate.
+- Render documents separate private networks per region. Services in different regions cannot communicate over Render private networking; cross-region traffic must use properly secured public-network communication.
+- Consequence: the selected split places the app compute in Singapore and Supabase core data in Mumbai. Expect cross-region network latency and explicitly secure/authenticate service-to-database traffic. Validate connection pooling, TLS, egress charges and measured latency.
 
-**Required pre-purchase checks:** Mumbai/India region availability and data location, backup retention and restore test, private networking, outbound egress, TLS, service suspension behavior, logs, incident response, deletion guarantees, export/exit path, tax and total monthly cost.
+**Supabase**
+- The official region list includes Mumbai (`ap-south-1`).
+- Supabase states that the primary Postgres database, Auth service and Storage objects at origin stay in the selected region; backups are also hosted there.
+- This is not an absolute guarantee that all processing remains in-region. Supabase's Data Residency FAQ describes limited categories of processing outside the selected region. Review the current FAQ, DPA and subprocessors before handling production data.
+- Consequence: Mumbai is a viable location for the core data plane, subject to contractual/data-flow review. Render Singapore compute will necessarily process the data it receives; the split must be reflected in the data-flow map and privacy notice.
 
+**Cloudflare**
+- Workers Paid starts at $5/month, with usage-based charges and no additional data-transfer/throughput charges for Workers.
+- Cloudflare now documents a first-class Python Workers experience, including FastAPI and access to platform bindings. The previous blanket assumption that Python compatibility was a blocker is therefore too strong.
+- Workers still have runtime constraints, including 128 MB memory per isolate and a paid-plan maximum of 5 minutes CPU time per invocation. These constraints, plus architecture fit for long-running orchestration/workers and portability, make Cloudflare a possible future alternative or edge layer—not the selected primary compute plane for this split.
+
+### Provisional deployment responsibilities
+
+| Layer | Provisional provider/location | Responsibility |
+|---|---|---|
+| Python API + background workers | Render / Singapore | Hosted control plane compute and orchestration |
+| Authentication | Supabase / Mumbai | User authentication; API remains authorization authority |
+| Primary database | Supabase / Mumbai | Durable project, task, approval and audit metadata |
+| Core object storage | Supabase / Mumbai, subject to validation | Hosted-mode artifacts only |
+| Edge/DNS/CDN | Cloudflare / global, optional | Edge delivery and protection; no assumption that all data stays in India |
+
+### Validation required before C-02 can close
+
+1. Confirm the exact Render service and database products, their current prices, workspace-plan requirements, Singapore availability, service limits and backup/restore options.
+2. Confirm Supabase Mumbai project eligibility, Auth/Storage region behavior, backup location, DPA, subprocessors, support access and the exceptions to regional processing.
+3. Draw and review a data-flow map identifying every field sent from the Singapore application to Mumbai and any telemetry, logs, support or backups processed elsewhere.
+4. Measure API-to-database latency and connection behavior from Render Singapore to Supabase Mumbai; validate TLS, connection pooling, retries and failure modes.
+5. Calculate full monthly cost including workspace subscription, API and worker compute, database compute, storage, egress, backups/PITR, logs, domain, tax and expected load.
+6. Test deletion/export/restore and confirm local-only projects never send source, prompts or artifacts to hosted services.
+7. Confirm whether any India-specific legal, contractual or customer requirements require all application processing—not only primary data storage—to remain in India.
+
+**Status:** Split direction selected provisionally; provider/security/data-residency/cost validation open. No procurement or implementation authorization.
+ 
 ## 5. C-03 — Database
 
 **Recommended starting point:** managed PostgreSQL as the durable source of truth for users, organizations, projects, permissions, task state, approval records, audit metadata, usage and deletion jobs.
@@ -295,7 +321,7 @@ Please approve, reject or request changes to each recommendation. Approval of th
 | Decision | Proposed default for review |
 |---|---|
 | C-01 Identity | Supabase Auth preferred; security, pricing and region validation required before final approval |
-| C-02 Hosting | Evaluate Render first as the conventional Python baseline; keep deployment portable |
+| C-02 Hosting | Provisional split: Render Singapore compute + Supabase Mumbai core data; Cloudflare optional; validate cross-region flows and total cost |
 | C-03 Database | Managed PostgreSQL |
 | C-04 Queue | PostgreSQL-backed queue initially; no separate Redis service |
 | C-05 Storage | S3-compatible adapter; Supabase Storage if Supabase chosen, otherwise compare R2 |
@@ -314,7 +340,7 @@ Pricing and product capabilities are volatile; re-check before procurement. Sour
 - Supabase pricing: https://supabase.com/pricing
 - Render pricing: https://render.com/pricing
 - Render compute plan documentation: https://render.com/docs/compute-plans
-- Cloudflare Workers pricing: https://developers.cloudflare.com/workers/platform/pricing/
+- Cloudflare Workers pricing: https://developers.cloudflare.com/workers/platform/pricing/\n- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/\n- Cloudflare Python Workers: https://developers.cloudflare.com/workers/languages/python/\n- Supabase regions and data location: https://supabase.com/regions\n- Supabase data residency and transfers FAQ: https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq\n- Render regions: https://render.com/docs/regions
 - GitHub App installation authentication and token scope/expiry: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
 - Tauri architecture and licence statement: https://tauri.app/concept/architecture/
 - Redis licence matrix (illustrates why each product/version needs review): https://redis.io/legal/licenses/
@@ -332,7 +358,7 @@ Pricing and product capabilities are volatile; re-check before procurement. Sour
 - **Next evidence:** Region/data-location confirmation, authentication/MFA capability review, account recovery and session controls, DPA/subprocessor review, current pricing/limits, and portability/exit assessment.
 - **Status:** Direction selected; validation open.
 
-## 20. Exit criteria for Gate C
+### C-02 — Provisional split hosting direction\n\n- **Decision date:** 2026-11-28\n- **Human decision:** Choose Render Singapore for Python API/worker compute and Supabase Mumbai for Auth, PostgreSQL and core Storage; Cloudflare is optional, not selected as primary hosting.\n- **Conditions:** Validate cross-region data flows, latency, security, regional processing exceptions, backups/deletion, service limits and total monthly cost.\n- **Not authorized:** Procurement, paid subscriptions, credentials, infrastructure creation, deployment or runtime implementation.\n- **Status:** Direction selected provisionally; validation open.\n\n## 20. Exit criteria for Gate C
 
 Gate C is ready to close only when:
 - [ ] Product owner records decisions for C-01 through C-12.
