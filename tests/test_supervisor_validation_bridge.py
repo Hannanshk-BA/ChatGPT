@@ -51,7 +51,7 @@ class SupervisorValidationBridgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown supervisor task IDs"):
             run_supervisor_validation(
                 supervisor_report=self.supervisor_report, source=self.root,
-                approved_task_ids={"missing"}, commands=COMMAND(),
+                approved_task_ids={"missing"}, commands=build_command(),
             )
 
     def test_missing_review_bundle_is_rejected(self):
