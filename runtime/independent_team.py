@@ -282,33 +282,73 @@ def run_independent_team(
     }
 
 
-def apply_approved_patches(*, proposal: dict[str, Any], workspace: Path,
-                           approved_task_ids: set[str]) -> list[str]:
-    """Apply only explicitly approved, hash-checked create/update proposals."""
-    changed: list[str] = []
-    root = workspace.resolve()
+def find_patch_conflicts(
+    proposal: dict[str, Any], approved_task_ids: set[str] | None = None
+) -> list[dict[str, Any]]:
+    """Return paths proposed by more than one selected task."""
+    owners: dict[str, list[str]] = {}
     for task in proposal.get("tasks", []):
-        if task.get("task_id") not in approved_task_ids:
+        task_id = task.get("task_id")
+        if approved_task_ids is not None and task_id not in approved_task_ids:
             continue
         result = task.get("result", {})
+        for patch in result.get("patches", []) if isinstance(result, dict) else []:
+            if isinstance(patch, dict) and isinstance(patch.get("path"), str):
+                owners.setdefault(patch["path"], []).append(str(task_id))
+    return [
+        {"path": path, "task_ids": sorted(set(task_ids))}
+        for path, task_ids in sorted(owners.items())
+        if len(set(task_ids)) > 1
+    ]
+
+
+def apply_approved_patches(*, proposal: dict[str, Any], workspace: Path,
+                           approved_task_ids: set[str]) -> list[str]:
+    """Preflight all selected patches, then apply approved hash-checked changes."""
+    root = workspace.resolve()
+    selected: list[tuple[str, dict[str, Any], Path]] = []
+    conflicts = find_patch_conflicts(proposal, approved_task_ids)
+    if conflicts:
+        details = "; ".join(
+            f"{item['path']} ({', '.join(item['task_ids'])})" for item in conflicts
+        )
+        raise IndependentRunError(f"Conflicting proposals target the same file: {details}")
+
+    seen_paths: set[str] = set()
+    for task in proposal.get("tasks", []):
+        task_id = task.get("task_id")
+        if task_id not in approved_task_ids:
+            continue
+        result = task.get("result", {})
+        if not isinstance(result, dict):
+            raise IndependentRunError(f"{task_id}: result must be an object")
         patches = result.get("patches", [])
         errors = validate_patch_proposals({"patches": patches}, root)
         if errors:
-            raise IndependentRunError("; ".join(errors))
+            raise IndependentRunError(f"{task_id}: {'; '.join(errors)}")
         for patch in patches:
-            path = (root / patch["path"]).resolve()
+            relative = patch["path"]
+            if relative in seen_paths:
+                raise IndependentRunError(f"Duplicate selected patch path: {relative}")
+            seen_paths.add(relative)
+            path = (root / relative).resolve()
             if root not in path.parents:
                 raise IndependentRunError("Patch path escapes workspace")
             if patch["action"] == "create":
                 if path.exists():
-                    raise IndependentRunError(f"Create target already exists: {patch['path']}")
+                    raise IndependentRunError(f"Create target already exists: {relative}")
             else:
                 if not path.is_file():
-                    raise IndependentRunError(f"Update target does not exist: {patch['path']}")
+                    raise IndependentRunError(f"Update target does not exist: {relative}")
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 if digest != patch["expected_sha256"]:
-                    raise IndependentRunError(f"File changed since proposal: {patch['path']}")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(patch["content"], encoding="utf-8")
-            changed.append(patch["path"])
+                    raise IndependentRunError(f"File changed since proposal: {relative}")
+            selected.append((task_id, patch, path))
+
+    # All selected paths and hashes are checked before the first write.
+    changed: list[str] = []
+    for task_id, patch, path in selected:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(patch["content"], encoding="utf-8")
+        changed.append(patch["path"])
     return changed

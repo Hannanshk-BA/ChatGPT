@@ -3,7 +3,7 @@ from pathlib import Path
 from threading import Barrier, Lock
 from runtime.independent_team import (
     IndependentRunError, apply_approved_patches, run_independent_team,
-    validate_independent_plan, validate_patch_proposals,
+    validate_independent_plan, validate_patch_proposals, find_patch_conflicts,
 )
 
 AGENTS = {"agents": [
@@ -122,6 +122,52 @@ class IndependentTeamTests(unittest.TestCase):
             proposal=proposal, workspace=self.root, approved_task_ids={"frontend"})
         self.assertEqual(["src/app.py"], changed)
         self.assertEqual("new", target.read_text())
+
+
+    def test_conflict_detector_reports_shared_paths_between_selected_agents(self):
+        proposal = {"tasks":[
+            {"task_id":"frontend","result":{"patches":[
+                {"path":"src/shared.py","action":"create","content":"frontend"}]}},
+            {"task_id":"backend","result":{"patches":[
+                {"path":"src/shared.py","action":"create","content":"backend"}]}},
+            {"task_id":"docs","result":{"patches":[
+                {"path":"docs/guide.md","action":"create","content":"docs"}]}}
+        ]}
+        conflicts = find_patch_conflicts(proposal, {"frontend", "backend"})
+        self.assertEqual([{"path":"src/shared.py","task_ids":["backend","frontend"]}], conflicts)
+
+    def test_conflicting_approved_patches_are_rejected_before_any_write(self):
+        proposal = {"tasks":[
+            {"task_id":"frontend","result":{"patches":[
+                {"path":"src/first.py","action":"create","content":"first"},
+                {"path":"src/shared.py","action":"create","content":"frontend"}]}},
+            {"task_id":"backend","result":{"patches":[
+                {"path":"src/shared.py","action":"create","content":"backend"}]}}
+        ]}
+        with self.assertRaises(IndependentRunError):
+            apply_approved_patches(
+                proposal=proposal, workspace=self.root,
+                approved_task_ids={"frontend", "backend"})
+        self.assertFalse((self.root/"src"/"first.py").exists())
+        self.assertFalse((self.root/"src"/"shared.py").exists())
+
+    def test_stale_patch_is_rejected_before_any_selected_write(self):
+        first = self.root/"src"/"first.py"
+        first.parent.mkdir()
+        first.write_text("original")
+        digest = hashlib.sha256(first.read_bytes()).hexdigest()
+        proposal = {"tasks":[
+            {"task_id":"frontend","result":{"patches":[
+                {"path":"src/new.py","action":"create","content":"new"},
+                {"path":"src/first.py","action":"update","expected_sha256":"0"*64,
+                 "content":"stale","rationale":"test"}]}}
+        ]}
+        with self.assertRaises(IndependentRunError):
+            apply_approved_patches(
+                proposal=proposal, workspace=self.root,
+                approved_task_ids={"frontend"})
+        self.assertFalse((self.root/"src"/"new.py").exists())
+        self.assertEqual("original", first.read_text())
 
     def test_stale_hash_rejects_overwrite(self):
         target = self.root/"app.py"
