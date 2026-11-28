@@ -1,0 +1,62 @@
+name: Dependency SBOM and vulnerability scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-supply-chain-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sbom-and-vulnerability-scan:
+    name: Generate SBOM and scan known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install verified Syft
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz \
+            --output /tmp/syft.tar.gz
+          echo "ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b  /tmp/syft.tar.gz" | sha256sum --check
+          tar -xzf /tmp/syft.tar.gz -C /tmp syft
+          sudo install /tmp/syft /usr/local/bin/syft
+          syft version
+
+      - name: Generate CycloneDX SBOM
+        run: syft dir:. -o cyclonedx-json=sbom.cdx.json
+
+      - name: Install verified Grype
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz \
+            --output /tmp/grype.tar.gz
+          echo "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  /tmp/grype.tar.gz" | sha256sum --check
+          tar -xzf /tmp/grype.tar.gz -C /tmp grype
+          sudo install /tmp/grype /usr/local/bin/grype
+          grype version
+
+      - name: Scan SBOM for known vulnerabilities
+        run: grype sbom:sbom.cdx.json --fail-on high
+
+      - name: Upload CycloneDX SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cyclonedx-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
