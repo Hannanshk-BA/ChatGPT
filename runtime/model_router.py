@@ -6,7 +6,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-from runtime.openai_compatible import OpenAICompatibleRuntime, RuntimeConfig, RuntimeErrorSafe
+from runtime.openai_compatible import (
+    OpenAICompatibleRuntime, ProviderUnavailable, RuntimeConfig, RuntimeErrorSafe,
+)
 
 
 class ModelRoutingError(ValueError):
@@ -24,9 +26,22 @@ class ModelRouter:
             raise ModelRoutingError("agent_profiles must be an object.")
         if not isinstance(default_profile, str) or default_profile not in profiles:
             raise ModelRoutingError("default_profile must name a configured profile.")
+        fallback_profiles = routing.get("fallback_profiles", {})
+        if not isinstance(fallback_profiles, dict):
+            raise ModelRoutingError("fallback_profiles must be an object.")
+        normalized_fallbacks: dict[str, list[str]] = {}
+        for primary, fallbacks in fallback_profiles.items():
+            if primary not in profiles or not isinstance(fallbacks, list):
+                raise ModelRoutingError(f"Invalid fallback list for profile: {primary}")
+            if any(not isinstance(item, str) or item not in profiles or item == primary for item in fallbacks):
+                raise ModelRoutingError(f"Fallbacks must name other configured profiles: {primary}")
+            if len(set(fallbacks)) != len(fallbacks):
+                raise ModelRoutingError(f"Fallback profiles must be unique: {primary}")
+            normalized_fallbacks[primary] = list(fallbacks)
         self.profiles = profiles
         self.agent_profiles = agent_profiles
         self.default_profile = default_profile
+        self.fallback_profiles = normalized_fallbacks
         self.allow_remote_endpoint = allow_remote_endpoint
         self._runtimes: dict[str, OpenAICompatibleRuntime] = {}
 
@@ -97,6 +112,26 @@ class ModelRouter:
                 results[profile_name] = {"ok": False, "error": str(exc)}
         return {"ok": all(item.get("ok") is True for item in results.values()), "profiles": results}
 
+    def profile_chain_for(self, agent_id: str) -> list[str]:
+        """Return the primary profile followed by configured, ordered fallbacks."""
+        ordered: list[str] = []
+        pending = [self.profile_for(agent_id)]
+        while pending:
+            profile_name = pending.pop(0)
+            if profile_name in ordered:
+                continue
+            ordered.append(profile_name)
+            pending[0:0] = self.fallback_profiles.get(profile_name, [])
+        return ordered
+
     def complete(self, agent_id: str, *, system_prompt: str, user_prompt: str) -> dict[str, Any]:
-        runtime = self.runtime_for(agent_id)
-        return runtime.complete(system_prompt=system_prompt, user_prompt=user_prompt)
+        last_error: ProviderUnavailable | None = None
+        for profile_name in self.profile_chain_for(agent_id):
+            try:
+                runtime = self.runtime_for_profile(profile_name)
+                return runtime.complete(system_prompt=system_prompt, user_prompt=user_prompt)
+            except ProviderUnavailable as exc:
+                last_error = exc
+        if last_error is not None:
+            raise last_error
+        raise ModelRoutingError(f"No model profile available for agent: {agent_id}")
