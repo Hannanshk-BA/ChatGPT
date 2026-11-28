@@ -95,6 +95,7 @@ def run_team(
     agent_map = {agent["id"]: agent for agent in registry["agents"]}
     task_map = {task["id"]: task for task in plan["tasks"]}
     completed: dict[str, dict[str, Any]] = {}
+    dry_run_scheduled: set[str] = set()
     records: list[dict[str, Any]] = []
     blocked = False
 
@@ -109,7 +110,7 @@ def run_team(
         dependencies = task.get("depends_on", [])
         unfinished = [
             dep for dep in dependencies
-            if task_map[dep].get("status") != "done" and dep not in completed
+            if task_map[dep].get("status") != "done" and dep not in completed and dep not in dry_run_scheduled
         ]
         if unfinished:
             records.append({"task_id": task_id, "agent": task["agent"],
@@ -138,6 +139,7 @@ def run_team(
         if invoke is None:
             records.append({"task_id": task_id, "agent": task["agent"],
                             "state": "ready-for-model", "approval_gate": gate})
+            dry_run_scheduled.add(task_id)
             continue
 
         try:
