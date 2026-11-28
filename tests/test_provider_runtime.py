@@ -23,8 +23,10 @@ class FakeOpener:
     def __init__(self, outcomes):
         self.outcomes = list(outcomes)
         self.calls = 0
+        self.requests = []
     def open(self, request, timeout):
         self.calls += 1
+        self.requests.append(request)
         outcome = self.outcomes.pop(0)
         if isinstance(outcome, Exception):
             raise outcome
@@ -54,7 +56,8 @@ class ProviderRuntimeTests(unittest.TestCase):
         with patch("urllib.request.build_opener", return_value=opener):
             result = runtime.health_check()
         self.assertEqual({"ok": True, "models_count": 1}, result)
-        self.assertEqual("GET", "GET")
+        self.assertEqual("GET", opener.requests[0].get_method())
+        self.assertTrue(opener.requests[0].full_url.endswith("/v1/models"))
 
     def test_completion_retries_transient_server_error(self):
         opener = FakeOpener([
