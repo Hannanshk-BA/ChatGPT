@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "catalogue_status": "initial-verified-candidates",
+  "review_date": "2026-11-28",
+  "verification_method": "Upstream root LICENSE file inspected; SPDX identifier cross-checked against SPDX OSI Approved field.",
+  "tools": [
+    {
+      "id": "vite",
+      "name": "Vite",
+      "category": "frontend-tooling",
+      "repository": "https://github.com/vitejs/vite",
+      "license": { "spdx_id": "MIT", "osi_approved": true, "evidence": "https://github.com/vitejs/vite/blob/main/LICENSE" },
+      "evaluation_use": "Frontend development server and build tooling",
+      "deployment": ["self-hosted", "local-development"],
+      "status": "candidate"
+    },
+    {
+      "id": "fastify",
+      "name": "Fastify",
+      "category": "backend-framework",
+      "repository": "https://github.com/fastify/fastify",
+      "license": { "spdx_id": "MIT", "osi_approved": true, "evidence": "https://github.com/fastify/fastify/blob/main/LICENSE" },
+      "evaluation_use": "Node.js HTTP APIs",
+      "deployment": ["self-hosted"],
+      "status": "candidate"
+    },
+    {
+      "id": "penpot",
+      "name": "Penpot",
+      "category": "design-tool",
+      "repository": "https://github.com/penpot/penpot",
+      "license": { "spdx_id": "MPL-2.0", "osi_approved": true, "evidence": "https://github.com/penpot/penpot/blob/develop/LICENSE" },
+      "evaluation_use": "UI design and prototyping",
+      "deployment": ["self-hosted", "hosted-service-availability-must-be-reviewed"],
+      "status": "candidate"
+    },
+    {
+      "id": "vitest",
+      "name": "Vitest",
+      "category": "testing-unit",
+      "repository": "https://github.com/vitest-dev/vitest",
+      "license": { "spdx_id": "MIT", "osi_approved": true, "evidence": "https://github.com/vitest-dev/vitest/blob/main/LICENSE" },
+      "evaluation_use": "JavaScript and TypeScript unit/component testing",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "category": "testing-e2e",
+      "repository": "https://github.com/microsoft/playwright",
+      "license": { "spdx_id": "Apache-2.0", "osi_approved": true, "evidence": "https://github.com/microsoft/playwright/blob/main/LICENSE" },
+      "evaluation_use": "Browser automation and end-to-end testing",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "axe-core",
+      "name": "axe-core",
+      "category": "accessibility-testing",
+      "repository": "https://github.com/dequelabs/axe-core",
+      "license": { "spdx_id": "MPL-2.0", "osi_approved": true, "evidence": "https://github.com/dequelabs/axe-core/blob/develop/LICENSE" },
+      "evaluation_use": "Automated accessibility checks",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "gitleaks",
+      "name": "Gitleaks",
+      "category": "security-secret-scanning",
+      "repository": "https://github.com/gitleaks/gitleaks",
+      "license": { "spdx_id": "MIT", "osi_approved": true, "evidence": "https://github.com/gitleaks/gitleaks/blob/master/LICENSE" },
+      "evaluation_use": "Secret scanning in source repositories",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "category": "security-vulnerability-scanning",
+      "repository": "https://github.com/aquasecurity/trivy",
+      "license": { "spdx_id": "Apache-2.0", "osi_approved": true, "evidence": "https://github.com/aquasecurity/trivy/blob/main/LICENSE" },
+      "evaluation_use": "Dependency, container, and configuration scanning",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "owasp-zap",
+      "name": "OWASP ZAP",
+      "category": "security-dast",
+      "repository": "https://github.com/zaproxy/zaproxy",
+      "license": { "spdx_id": "Apache-2.0", "osi_approved": true, "evidence": "https://github.com/zaproxy/zaproxy/blob/main/LICENSE" },
+      "evaluation_use": "Dynamic web application security testing on authorized targets",
+      "deployment": ["local-development", "ci"],
+      "status": "candidate"
+    },
+    {
+      "id": "woodpecker-ci",
+      "name": "Woodpecker CI",
+      "category": "continuous-integration",
+      "repository": "https://github.com/woodpecker-ci/woodpecker",
+      "license": { "spdx_id": "Apache-2.0", "osi_approved": true, "evidence": "https://github.com/woodpecker-ci/woodpecker/blob/master/LICENSE" },
+      "evaluation_use": "Self-hostable CI server",
+      "deployment": ["self-hosted"],
+      "status": "candidate"
+    }
+  ]
+}
