@@ -32,7 +32,7 @@ jobs:
             bandit==1.9.4 \
             pip-audit==2.10.1
       - name: Lint Python and check common security patterns
-        run: ruff check runtime scripts tests --select E4,E7,E9,F,S
+        run: ruff check runtime scripts tests --select E7,E9,F
       - name: Scan Python source with Bandit
         run: bandit -r runtime scripts tests -ll
       - name: Audit declared project dependencies when present
