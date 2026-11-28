@@ -14,7 +14,7 @@ python scripts/validate_agent_workspace.py artifacts/agent-proposals.json \\
 
 The script copies the project into a disposable temporary workspace, excluding Git metadata, common caches/build outputs, `.env*` files, credential directories, and common private-key file suffixes. It preflights and applies only the selected proposals in that copy. Cross-agent path conflicts, protected paths, and stale update hashes stop the pipeline before validation.
 
-Validation commands are read from `.ai-toolkit-validation.json`. Each command is an argv array, not a shell string; commands run with `shell=False`, a per-command timeout (maximum 15 minutes), and a restricted environment that omits API keys and other inherited secrets. Configure commands appropriate to the project (format, lint, type-check, unit, integration, build, accessibility, or E2E).
+Validation commands are read from `.ai-toolkit-validation.example.json`. Each command is an argv array, not a shell string; commands run with `shell=False`, a per-command timeout (maximum 15 minutes), and a restricted environment that omits API keys and other inherited secrets. Configure commands appropriate to the project (format, lint, type-check, unit, integration, build, accessibility, or E2E).
 
 The default example runs Python unittest discovery. Copy and adapt it for each project. Do not add secrets to command arguments or config files. Validation commands execute project tooling, so review the config before running it.
 
