@@ -1,6 +1,6 @@
 # Gate B — Initial Threat Model
 
-**Status:** Proposed for architecture review  
+**Status:** Accepted as the initial Gate B threat-model baseline; detailed assessment required before release  
 **Scope:** Hosted dashboard, API/control plane, model/repository adapters, local execution agent, project data and artifacts.
 
 ## Assets
