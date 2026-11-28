@@ -102,7 +102,7 @@ def run_validation(workspace: Path, commands: list[dict[str, Any]]) -> list[dict
 
 def run_pipeline(
     *, source: Path, proposal: dict[str, Any], approved_task_ids: set[str],
-    commands: list[dict[str, Any]], keep_workspace: bool = False,
+    commands: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Apply only approved proposals to a temporary copy, then validate that copy."""
     if not approved_task_ids:
@@ -122,13 +122,6 @@ def run_pipeline(
             "main_or_source_workspace_modified": False,
             "human_review_required": True,
         }
-        if keep_workspace:
-            retained = source / "artifacts" / "validation-workspace"
-            if retained.exists():
-                shutil.rmtree(retained)
-            retained.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(workspace, retained, symlinks=True)
-            report["retained_workspace"] = str(retained)
         return report
 
 
@@ -137,10 +130,8 @@ def main() -> int:
     parser.add_argument("proposal", type=Path, help="JSON report from the independent team")
     parser.add_argument("--task-id", action="append", required=True,
                         help="Proposal task to approve; repeat for multiple tasks")
-    parser.add_argument("--config", type=Path, default=ROOT / ".ai-toolkit-validation.json")
+    parser.add_argument("--config", type=Path, default=ROOT / ".ai-toolkit-validation.example.json")
     parser.add_argument("--report", type=Path, default=None, help="Optional JSON report destination")
-    parser.add_argument("--keep-workspace", action="store_true",
-                        help="Retain the disposable validation copy under artifacts/")
     args = parser.parse_args()
     try:
         proposal = json.loads(args.proposal.read_text(encoding="utf-8"))
@@ -149,7 +140,7 @@ def main() -> int:
         commands = load_validation_config(args.config)
         report = run_pipeline(
             source=ROOT, proposal=proposal, approved_task_ids=set(args.task_id),
-            commands=commands, keep_workspace=args.keep_workspace,
+            commands=commands,
         )
         rendered = json.dumps(report, indent=2, ensure_ascii=False)
         print(rendered)
