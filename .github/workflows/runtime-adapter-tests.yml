@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/runtime-adapter-v1"]
+    branches: ["**"]
 
 permissions:
   contents: read
