@@ -75,7 +75,10 @@ def validate_plan(plan: dict[str, Any], registry: dict[str, Any]) -> list[str]:
             errors.append(f"{task_id}: duplicate dependencies")
 
     for task_id, task in task_by_id.items():
-        for dep in task.get("depends_on", []):
+        deps = task.get("depends_on", [])
+        if not isinstance(deps, list) or any(not isinstance(dep, str) for dep in deps):
+            continue
+        for dep in deps:
             if dep not in task_by_id:
                 errors.append(f"{task_id}: unknown dependency {dep!r}")
             if dep == task_id:
