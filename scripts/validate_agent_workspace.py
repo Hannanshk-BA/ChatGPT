@@ -30,7 +30,9 @@ def _ignore(directory: str, names: list[str]) -> set[str]:
     ignored = set()
     for name in names:
         path = Path(directory) / name
-        if name in IGNORED_DIRS or name == ".env" or name.startswith(".env."):
+        if path.is_symlink():
+            ignored.add(name)
+        elif name in IGNORED_DIRS or name == ".env" or name.startswith(".env.") or name in {".npmrc", ".pypirc", ".netrc", "id_rsa", "id_ed25519"}:
             ignored.add(name)
         elif name in {".ai-toolkit-validation.local.json", "credentials", "secrets"}:
             ignored.add(name)
@@ -146,7 +148,7 @@ def main() -> int:
         print(rendered)
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
-            args.report.write_text(rendered + "\\n", encoding="utf-8")
+            args.report.write_text(rendered + "\n", encoding="utf-8")
         return 0 if report["passed"] else 1
     except (OSError, json.JSONDecodeError, ValueError, IndependentRunError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
