@@ -52,10 +52,15 @@ This does not mean all team and enterprise capabilities must be built in the fir
 
 It is not an autonomous software developer that can independently approve, merge, or release code.
 
+## Confirmed platform decision
+
+**Hybrid — hosted dashboard with local execution agent.** The hosted dashboard is the control and collaboration surface for project setup, planning, task status, approvals, reports, and audit history. A locally installed execution agent performs bounded operations against the user's authorized repository and workspace. The local agent must authenticate securely to the hosted service, receive only scoped tasks, and return structured results; it must not bypass human approval gates or gain autonomous merge/deployment authority.
+
+This choice creates explicit design requirements for secure device enrollment, agent-to-cloud authentication, outbound connectivity, task leasing, local workspace isolation, revocation, offline/reconnect behavior, and version compatibility. These details require architecture review before implementation.
+
 ## Still pending explicit decisions
 
-1. First delivery platform: hosted web SaaS, local-first desktop/CLI, or hybrid.
-2. Repository integration: GitHub-only for MVP, or provider-neutral connector contract from day one.
+1. Repository integration: GitHub-only for MVP, or provider-neutral connector contract from day one.
 3. Model access: bring-your-own API keys, platform-managed provider access, or both.
 4. Project data handling: local-only, hosted persistence, or user-selectable modes; define retention and deletion.
 5. MVP operating budget and hosting constraints.
@@ -66,6 +71,7 @@ Do not infer or silently decide these items. They affect security architecture, 
 ## Approval record
 
 - Target audience: **Approved — all four segments, solo-first**
+- Platform: **Approved — hybrid hosted dashboard + local execution agent**
 - Solo-first experience with team-ready foundations: **Approved as product direction**
 - Proposed MVP scope: **For review; not yet fully approved**
 - Platform, provider, data-handling, and operating constraints: **Pending**
