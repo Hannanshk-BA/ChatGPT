@@ -20,6 +20,10 @@ class RuntimeErrorSafe(RuntimeError):
     """Expected, user-actionable runtime error."""
 
 
+class ProviderUnavailable(RuntimeErrorSafe):
+    """Provider could not serve a request because of a transient failure."""
+
+
 @dataclass(frozen=True)
 class RuntimeConfig:
     base_url: str = "http://127.0.0.1:11434/v1"
@@ -101,9 +105,10 @@ class OpenAICompatibleRuntime:
             with self._opener().open(request, timeout=self.config.timeout_seconds) as response:
                 raw = response.read(500_001)
         except urllib.error.HTTPError as exc:
-            raise RuntimeErrorSafe(f"Provider health check returned HTTP {exc.code}.") from exc
+            error_type = ProviderUnavailable if exc.code == 429 or 500 <= exc.code <= 599 else RuntimeErrorSafe
+            raise error_type(f"Provider health check returned HTTP {exc.code}.") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise RuntimeErrorSafe("Provider health check could not reach the configured endpoint.") from exc
+            raise ProviderUnavailable("Provider health check could not reach the configured endpoint.") from exc
         if len(raw) > 500_000:
             raise RuntimeErrorSafe("Provider health response exceeded the 500 KB safety limit.")
         try:
@@ -143,10 +148,11 @@ class OpenAICompatibleRuntime:
             except urllib.error.HTTPError as exc:
                 retryable = exc.code == 429 or 500 <= exc.code <= 599
                 if not retryable or attempt + 1 >= self.config.retry_attempts:
-                    raise RuntimeErrorSafe(f"Model endpoint returned HTTP {exc.code}.") from exc
+                    error_type = ProviderUnavailable if retryable else RuntimeErrorSafe
+                    raise error_type(f"Model endpoint returned HTTP {exc.code}.") from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 if attempt + 1 >= self.config.retry_attempts:
-                    raise RuntimeErrorSafe("Could not reach the configured model endpoint after retries.") from exc
+                    raise ProviderUnavailable("Could not reach the configured model endpoint after retries.") from exc
             time.sleep(min(self.config.retry_backoff_seconds * (2 ** attempt), 5))
         if len(raw) > 2_000_000:
             raise RuntimeErrorSafe("Model response exceeded the 2 MB safety limit.")

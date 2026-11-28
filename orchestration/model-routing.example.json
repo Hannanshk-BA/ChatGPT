@@ -21,6 +21,7 @@
       "remote_allowed": true
     }
   },
+  "fallback_profiles": {},
   "agent_profiles": {
     "product-planner": "hosted-reasoning",
     "architect": "hosted-reasoning",

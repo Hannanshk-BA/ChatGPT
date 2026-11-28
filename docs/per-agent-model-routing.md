@@ -13,7 +13,7 @@ Each profile supports:
 - `timeout_env` and `max_tokens_env`: optional names for numeric settings.
 - `remote_allowed`: must be true for a profile to use a remote endpoint.
 
-`agent_profiles` maps specialist agent IDs to profiles. Unmapped agents use `default_profile`.
+`agent_profiles` maps specialist agent IDs to profiles. Unmapped agents use `default_profile`. Optional `fallback_profiles` maps a primary profile to an ordered list of alternative profiles. See the [provider failover guide](provider-failover.md); failover is disabled unless this map is configured.
 
 ## Execute
 
