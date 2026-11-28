@@ -1,7 +1,7 @@
 # Gate B — Hybrid Platform Architecture Proposal
 
 **Version:** 1.0  
-**Status:** Proposed for human architecture approval  
+**Status:** Approved by human product owner; implementation decisions remain open  
 **Date:** 2026-11-28  
 **Scope:** AI Engineering Toolkit hosted dashboard and local execution agent  
 **Inputs:** Approved Gate A decisions; Reference Platform Architecture v1; ADR-001  
@@ -284,14 +284,14 @@ No vendor or security-sensitive choice should be inferred from the budget alone.
 
 ## 12. Architecture approval checklist
 
-- [ ] Hybrid hosted control plane/local execution plane accepted.
-- [ ] Trust boundaries and local-agent permissions accepted.
-- [ ] Hosted vs local-first data-flow rules accepted.
-- [ ] BYOK and managed model access boundaries accepted.
-- [ ] Provider-neutral repository contract with GitHub first accepted.
-- [ ] Role and approval authority model accepted.
-- [ ] Proposal editing and isolated validation model accepted.
-- [ ] Tenant isolation, secrets, prompt-injection and local-agent threat controls accepted.
-- [ ] Capacity, queue, retry and cost assumptions accepted.
-- [ ] Vendor and implementation decisions explicitly assigned for follow-up.
-- [ ] Human owner approves Gate B before implementation begins.
+- [x] Hybrid hosted control plane/local execution plane accepted.
+- [x] Trust boundaries and local-agent permissions accepted.
+- [x] Hosted vs local-first data-flow rules accepted.
+- [x] BYOK and managed model access boundaries accepted.
+- [x] Provider-neutral repository contract with GitHub first accepted.
+- [x] Role and approval authority model accepted.
+- [x] Proposal editing and isolated validation model accepted.
+- [x] Tenant isolation, secrets, prompt-injection and local-agent threat controls accepted.
+- [x] Capacity, queue, retry and cost assumptions accepted.
+- [x] Vendor and implementation decisions explicitly assigned for follow-up.
+- [x] Human owner approves Gate B before implementation begins.
