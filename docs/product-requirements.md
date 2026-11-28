@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.11  
+**Version:** 0.12  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -137,7 +137,7 @@ These are targets to validate, not current performance claims:
 ### Portability and licensing
 - OSI-approved open-source licences only for dependencies.
 - Reject source-available, Commons-Clause, custom, field-of-use-restricted, unclear, and proprietary paid add-ons.
-- Export project briefs, plans, reports, proposals, and audit records in documented formats.
+- Export project briefs, plans, reports, proposals, and audit records in PDF, Markdown, JSON, ZIP, HTML, and CSV formats.
 - Avoid hard dependency on one model provider or Git hosting provider.
 
 ## 8. MVP scope proposal
@@ -187,7 +187,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
 8. **Resolved for Gate A:** A reviewer can view review materials, add comments and feedback, and record review decisions, but cannot approve major gates. The project owner retains final approval authority.
 9. **Resolved for Gate A:** Include both a diff viewer and controlled browser-based editing in the product direction. The MVP must preserve explicit proposal review, version/conflict checks, audit history, and isolated re-validation; editing does not grant merge or release authority.
-10. Which export formats and retention defaults are required?
+10. **Export formats resolved for Gate A:** PDF, Markdown, JSON, ZIP, HTML, and CSV. Data retention defaults remain to be specified.
 
 ## 11. Human approval gates
 
