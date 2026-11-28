@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.2  
+**Version:** 0.13  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -11,7 +11,7 @@
 
 The AI Engineering Toolkit helps a human project owner plan, coordinate, validate, and review software-engineering work produced by independent specialist AI agents. It aims to make complex application delivery more structured and auditable without giving AI agents authority to approve their own work, merge code, or deploy software.
 
-The current implementation is a Python CLI and GitHub-based workflow. This PRD describes the product direction and a possible user-facing experience; it does not imply that a hosted SaaS interface is already implemented.
+The current implementation is a Python CLI and GitHub-based workflow. The selected product direction is a hybrid: a hosted dashboard paired with a locally installed execution agent. This is a product decision, not a claim that either component is already implemented.
 
 ## 2. Problem statement
 
@@ -32,7 +32,7 @@ The product serves solo developers first while supporting a progression to small
 |---|---|---|
 | Project owner | Define project, approve gates, inspect progress, decide release | Full project administration and approval authority |
 | Contributor | Supply context, review assigned work, comment on proposals | Project-scoped access as granted by owner |
-| Reviewer | Assess design, code, security, quality, or release evidence | Review and comment; no automatic merge authority |
+| Reviewer | Assess design, code, security, quality, or release evidence | View project review materials, comment, provide feedback, and record review decisions; cannot approve major gates, change project scope, merge, or release |
 | Specialist agent | Perform bounded specialist analysis and propose work | Task-scoped inputs/outputs; no independent approval or release authority |
 | Platform operator | Maintain service health and policy | Operational access separated from customer project content |
 
@@ -76,6 +76,7 @@ These are targets to validate, not current performance claims:
 - Capture project brief fields: problem, target users, goals, non-goals, constraints, existing systems, and acceptance criteria.
 - Show project status, last activity, active phase, pending approvals, blockers, and recent decisions.
 - Keep projects and their artifacts isolated by owner/organization in any hosted deployment.
+- Support user-selectable project data modes: hosted persistence or local-first/local-only storage, with clear disclosure of what data is stored, synchronized, and processed in each mode.
 
 ### Planning and orchestration
 - Generate a structured task plan from an approved brief.
@@ -91,14 +92,15 @@ These are targets to validate, not current performance claims:
 - Prevent workers from granting themselves tools or expanding permissions.
 
 ### Proposal review and validation
-- Display proposed file changes, rationale, expected file hashes, and task provenance.
+- Display proposed file changes, rationale, expected file hashes, and task provenance in a read-only diff viewer.
+- Provide a controlled browser-based editing experience for authorized users, with explicit save/patch proposals, version checks, audit history, and re-validation before changes can be accepted.
 - Detect conflicting proposals and stale updates.
 - Require explicit human selection before isolated validation.
 - Show validation commands, outcomes, rejected changes, and limitations.
 - Never treat a passing validation report as approval to apply, merge, or deploy.
 
 ### Integrations and delivery
-- Connect GitHub repositories with least-privilege authorization.
+- Use a provider-neutral repository integration contract, with GitHub implemented first and GitLab/Bitbucket adapters added later without changing core project workflows.
 - Display branch, PR, commit, and CI status when integration is configured.
 - Surface test, secret scanning, code-quality, SBOM, licence, and vulnerability results.
 - Keep merge and deployment actions under explicit human control.
@@ -118,7 +120,7 @@ These are targets to validate, not current performance claims:
 - Least-privilege GitHub and provider credentials; encrypted secret storage in a future hosted service.
 - HTTPS for remote provider endpoints.
 - Protection against prompt injection, SSRF, path traversal, unsafe file handling, and cross-tenant data access.
-- Minimize retained prompt and source content; define retention, export, and deletion before hosted launch.
+- Minimize retained prompt and source content. Let users configure retention periods and request deletion on demand; define deletion propagation, backup expiry, and legal/security exceptions before hosted launch.
 
 ### Accessibility and usability
 - Target WCAG 2.2 AA for the future web experience.
@@ -135,7 +137,7 @@ These are targets to validate, not current performance claims:
 ### Portability and licensing
 - OSI-approved open-source licences only for dependencies.
 - Reject source-available, Commons-Clause, custom, field-of-use-restricted, unclear, and proprietary paid add-ons.
-- Export project briefs, plans, reports, proposals, and audit records in documented formats.
+- Export project briefs, plans, reports, proposals, and audit records in PDF, Markdown, JSON, ZIP, HTML, and CSV formats.
 - Avoid hard dependency on one model provider or Git hosting provider.
 
 ## 8. MVP scope proposal
@@ -176,16 +178,16 @@ These are targets to validate, not current performance claims:
 
 These are deliberately unresolved; do not silently turn them into product decisions.
 
-1. Is the initial target a local-first desktop/CLI companion, a hosted SaaS, or a hybrid?
+1. **Resolved for Gate A:** Hybrid platform — hosted dashboard with a local execution agent. The dashboard provides project management, visibility, approvals, and collaboration; the local agent performs bounded repository/workspace operations under explicit user authorization.
 2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
-3. Should GitHub be the only repository provider in MVP, or should GitLab/Bitbucket be designed into the first connector contract?
-4. Which model providers must be supported at launch, and should users bring their own API keys?
-5. Should project data remain local by default, or may the hosted service store prompts, source snippets, and artifacts?
-6. What is the initial hosting and operating budget?
-7. Which project sizes and expected concurrent agent tasks should the MVP support?
-8. What should the user experience be for a reviewer who is not a project owner?
-9. Is a web-based diff viewer sufficient initially, or is a browser editor required later?
-10. Which export formats and retention defaults are required?
+3. **Resolved for Gate A:** Use a provider-neutral repository connector architecture, with GitHub implemented first. GitLab and Bitbucket are future adapters, not day-one MVP integrations.
+4. **Resolved for Gate A:** Support both BYOK and platform-managed model access. The initial provider list, key-storage approach, billing/usage limits, and provider-specific terms remain implementation decisions requiring review.
+5. **Resolved for Gate A:** Offer hybrid, user-selectable data handling. Users can choose hosted persistence or local-first/local-only handling, subject to clearly documented feature differences, data flows, synchronization behavior, retention, and deletion controls.
+6. **Resolved for Gate A:** Initial hosting and operating budget target is USD $25–$100 per month. Treat this as a planning constraint, not a guaranteed operating-cost estimate; model provider usage separately and validate capacity, security, backups, and observability within the budget.
+7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
+8. **Resolved for Gate A:** A reviewer can view review materials, add comments and feedback, and record review decisions, but cannot approve major gates. The project owner retains final approval authority.
+9. **Resolved for Gate A:** Include both a diff viewer and controlled browser-based editing in the product direction. The MVP must preserve explicit proposal review, version/conflict checks, audit history, and isolated re-validation; editing does not grant merge or release authority.
+10. **Resolved for Gate A:** Export formats are PDF, Markdown, JSON, ZIP, HTML, and CSV. Retention is user-controlled, with deletion on demand. The exact configurable periods, deletion propagation, backup expiry, and any legally required exceptions must be specified before launch.
 
 ## 11. Human approval gates
 
