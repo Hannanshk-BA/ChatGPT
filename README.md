@@ -71,7 +71,7 @@ Run `python scripts/run_independent_team.py` to preview independent specialist w
 
 ## Engineering supervisor
 
-Run `python scripts/run_supervisor.py --brief path/to/project-brief.json` for a no-call preview. Add `--execute` to have the product-planner route create a validated task plan and coordinate approved specialist workers. Every planned task requires an explicit approval gate; use repeated `--approved-gate` flags to authorize only the stages you are ready to run. The supervisor consolidates the plan, proposals, failures, and blocked tasks into one report. It cannot apply patches, commit, push, merge, or deploy. See the [engineering supervisor guide](docs/engineering-supervisor.md).
+Run `python scripts/run_supervisor.py --brief path/to/project-brief.json` for a no-call preview. Add `--execute` to have the product-planner route create a validated task plan and coordinate approved specialist workers. Every planned task requires an explicit approval gate; use repeated `--approved-gate` flags to authorize only the stages you are ready to run. The supervisor consolidates the plan, proposals, failures, blocked tasks, cross-agent patch conflicts, and security/QA/code-review gate status into one report. It prints to stdout by default and does not write into the repository unless `--output` is explicitly supplied. It cannot apply patches, commit, push, merge, or deploy; the human reviews and merges any PR. See the [engineering supervisor guide](docs/engineering-supervisor.md).
 
 ## Important execution boundary
 
