@@ -48,7 +48,7 @@ def main() -> int:
         print(rendered)
         if args.execute:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(rendered + "\\n", encoding="utf-8")
+            args.output.write_text(rendered + "\n", encoding="utf-8")
             print(f"Proposal report written to {args.output}")
         return 0
     except (ValueError, RuntimeErrorSafe, ModelRoutingError, IndependentRunError) as exc:
