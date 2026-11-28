@@ -227,22 +227,34 @@ def run_independent_team(
                 else:
                     future = pool.submit(invoke, system, user)
                 future_map[future] = task
+            wave_failures: dict[str, str] = {}
             for future in as_completed(future_map):
                 task = future_map[future]
-                result = future.result()
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    # Do not persist exception messages: providers or custom
+                    # adapters may accidentally include sensitive request data.
+                    wave_failures[task["id"]] = type(exc).__name__
+                    continue
                 base_errors = validate_result(result)
                 if base_errors:
-                    raise IndependentRunError(
-                        f"{task['id']}: invalid structured result: {'; '.join(base_errors)}"
-                    )
+                    wave_failures[task["id"]] = "invalid-structured-result"
+                    continue
                 patch_errors = validate_patch_proposals(result, root)
                 if patch_errors:
-                    raise IndependentRunError(
-                        f"{task['id']}: invalid patch proposals: {'; '.join(patch_errors)}"
-                    )
+                    wave_failures[task["id"]] = "invalid-patch-proposals"
+                    continue
                 wave_results[task["id"]] = result
 
         for task in ready:
+            if task["id"] in wave_failures:
+                records.append({
+                    "task_id": task["id"], "agent": task["agent"],
+                    "state": "failed", "error": wave_failures[task["id"]]
+                })
+                pending.remove(task["id"])
+                continue
             result = wave_results[task["id"]]
             outputs[task["id"]] = result
             records.append({
@@ -263,6 +275,7 @@ def run_independent_team(
         "project": plan.get("project"),
         "mode": "dry-run" if invoke is None and invoke_for_agent is None else "independent-workers",
         "worker_count": len(outputs),
+        "failed_count": sum(1 for item in records if item.get("state") == "failed"),
         "tasks": records,
         "patches_require_human_review": True,
         "side_effects": "no repository writes; agent patches are proposals only"
