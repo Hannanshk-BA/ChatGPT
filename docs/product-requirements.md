@@ -1,7 +1,7 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.1  
-**Status:** Proposed for human scope approval  
+**Version:** 0.2  
+**Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
 **Related architecture:** [Reference Platform Architecture v1](reference-platform-architecture.md)  
@@ -26,7 +26,7 @@ The toolkit should provide a consistent workflow that:
 
 ## 3. Users and roles
 
-The following are proposed initial roles. Validate them during scope approval.
+The product serves solo developers first while supporting a progression to small teams, agencies/consultants, and internal engineering teams. The following roles are proposed across those segments:
 
 | Role | Primary goal | Permissions |
 |---|---|---|
@@ -36,7 +36,7 @@ The following are proposed initial roles. Validate them during scope approval.
 | Specialist agent | Perform bounded specialist analysis and propose work | Task-scoped inputs/outputs; no independent approval or release authority |
 | Platform operator | Maintain service health and policy | Operational access separated from customer project content |
 
-A single-maintainer deployment may combine owner, contributor, and reviewer responsibilities. Role separation must be enforced server-side in a future hosted product, not merely hidden in the UI.
+A single-maintainer deployment may combine owner, contributor, and reviewer responsibilities. The initial experience should be low-friction for a solo developer, while the underlying project and permission model should not block later team, agency, or company use. Role separation must be enforced server-side in a future hosted product, not merely hidden in the UI.
 
 ## 4. Product goals and success measures
 
@@ -177,7 +177,7 @@ These are targets to validate, not current performance claims:
 These are deliberately unresolved; do not silently turn them into product decisions.
 
 1. Is the initial target a local-first desktop/CLI companion, a hosted SaaS, or a hybrid?
-2. Are initial users solo developers, small software teams, agencies, or internal engineering teams?
+2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
 3. Should GitHub be the only repository provider in MVP, or should GitLab/Bitbucket be designed into the first connector contract?
 4. Which model providers must be supported at launch, and should users bring their own API keys?
 5. Should project data remain local by default, or may the hosted service store prompts, source snippets, and artifacts?
