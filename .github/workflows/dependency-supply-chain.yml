@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   sbom-and-vulnerability-scan:
-    name: Generate SBOM and scan known vulnerabilities
+    name: Generate SBOM, check licences, and scan vulnerabilities
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,6 +38,9 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: syft dir:. -o cyclonedx-json=sbom.cdx.json
 
+      - name: Enforce OSI-approved SPDX licence policy
+        run: python scripts/check_licenses.py --sbom sbom.cdx.json --report license-compliance-report.json
+
       - name: Install verified Grype
         shell: bash
         run: |
@@ -53,10 +56,12 @@ jobs:
       - name: Scan SBOM for known vulnerabilities
         run: grype sbom:sbom.cdx.json --fail-on high
 
-      - name: Upload CycloneDX SBOM
+      - name: Upload SBOM and licence evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cyclonedx-sbom
-          path: sbom.cdx.json
+          name: dependency-compliance-evidence
+          path: |
+            sbom.cdx.json
+            license-compliance-report.json
           if-no-files-found: error
           retention-days: 30
