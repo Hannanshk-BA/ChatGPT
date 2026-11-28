@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "policy": "OSI-approved-only",
+  "review_date": "2026-11-28",
+  "source": "https://opensource.org/licenses",
+  "spdx_cross_reference": "https://spdx.org/licenses/",
+  "approved_spdx_ids": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "EPL-2.0"
+  ],
+  "decision_rule": "Only exact SPDX identifiers listed here are admitted automatically. Expressions, custom names, missing identifiers, and all other identifiers require human review and fail CI.",
+  "scope_note": "This is a deliberately narrow machine-enforced allowlist, not the complete OSI-approved licence catalogue. The exact upstream component version and licence text must still be reviewed."
+}
