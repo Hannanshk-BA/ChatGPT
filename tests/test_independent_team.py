@@ -1,9 +1,9 @@
-import hashlib, tempfile, unittest
+import tempfile, unittest
 from pathlib import Path
 from threading import Barrier, Lock
 from runtime.independent_team import (
     IndependentRunError, apply_approved_patches, run_independent_team,
-    validate_independent_plan, validate_patch_proposals, find_patch_conflicts,
+    validate_patch_proposals, find_patch_conflicts,
 )
 
 AGENTS = {"agents": [
@@ -171,7 +171,6 @@ class IndependentTeamTests(unittest.TestCase):
         first = self.root/"src"/"first.py"
         first.parent.mkdir()
         first.write_text("original")
-        digest = hashlib.sha256(first.read_bytes()).hexdigest()
         proposal = {"tasks":[
             {"task_id":"frontend","result":{"patches":[
                 {"path":"src/new.py","action":"create","content":"new"},
