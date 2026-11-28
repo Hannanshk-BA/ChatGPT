@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.12  
+**Version:** 0.13  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -120,7 +120,7 @@ These are targets to validate, not current performance claims:
 - Least-privilege GitHub and provider credentials; encrypted secret storage in a future hosted service.
 - HTTPS for remote provider endpoints.
 - Protection against prompt injection, SSRF, path traversal, unsafe file handling, and cross-tenant data access.
-- Minimize retained prompt and source content; define retention, export, and deletion before hosted launch.
+- Minimize retained prompt and source content. Let users configure retention periods and request deletion on demand; define deletion propagation, backup expiry, and legal/security exceptions before hosted launch.
 
 ### Accessibility and usability
 - Target WCAG 2.2 AA for the future web experience.
@@ -187,7 +187,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
 8. **Resolved for Gate A:** A reviewer can view review materials, add comments and feedback, and record review decisions, but cannot approve major gates. The project owner retains final approval authority.
 9. **Resolved for Gate A:** Include both a diff viewer and controlled browser-based editing in the product direction. The MVP must preserve explicit proposal review, version/conflict checks, audit history, and isolated re-validation; editing does not grant merge or release authority.
-10. **Export formats resolved for Gate A:** PDF, Markdown, JSON, ZIP, HTML, and CSV. Data retention defaults remain to be specified.
+10. **Resolved for Gate A:** Export formats are PDF, Markdown, JSON, ZIP, HTML, and CSV. Retention is user-controlled, with deletion on demand. The exact configurable periods, deletion propagation, backup expiry, and any legally required exceptions must be specified before launch.
 
 ## 11. Human approval gates
 
