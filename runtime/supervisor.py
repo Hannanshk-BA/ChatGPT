@@ -64,6 +64,70 @@ def validate_supervisor_plan(plan: dict[str, Any], registry: dict[str, Any]) -> 
     return errors
 
 
+def build_review_bundle(execution: dict[str, Any]) -> dict[str, Any]:
+    """Consolidate worker patch proposals without applying or approving them."""
+    proposal_tasks: list[dict[str, Any]] = []
+    for task in execution.get("tasks", []):
+        result = task.get("result")
+        if task.get("state") == "proposal-ready" and isinstance(result, dict):
+            proposal_tasks.append({
+                "task_id": task.get("task_id"),
+                "agent": task.get("agent"),
+                "result": result,
+            })
+    proposal = {"tasks": proposal_tasks}
+    conflicts = find_patch_conflicts(proposal)
+    files = sorted({
+        patch["path"]
+        for task in proposal_tasks
+        for patch in task["result"].get("patches", [])
+        if isinstance(patch, dict) and isinstance(patch.get("path"), str)
+    })
+    return {
+        "proposal_count": len(proposal_tasks),
+        "proposed_file_count": len(files),
+        "proposed_files": files,
+        "conflicts": conflicts,
+        "conflict_count": len(conflicts),
+        "requires_human_review": True,
+        "apply_authorized": False,
+        "proposal": proposal,
+    }
+
+
+def build_quality_gates(plan: dict[str, Any], execution: dict[str, Any]) -> dict[str, Any]:
+    """Report which specialist quality disciplines are represented and completed."""
+    agents_planned = {task.get("agent") for task in plan.get("tasks", [])}
+    states_by_agent: dict[str, list[str]] = {}
+    for task in execution.get("tasks", []):
+        states_by_agent.setdefault(task.get("agent"), []).append(task.get("state"))
+    roles = {
+        "security": "security-reviewer",
+        "qa": "qa-engineer",
+        "code_review": "code-reviewer",
+    }
+    checks: dict[str, Any] = {}
+    for label, agent_id in roles.items():
+        states = states_by_agent.get(agent_id, [])
+        checks[label] = {
+            "planned": agent_id in agents_planned,
+            "completed": bool(states) and all(
+                state in {"completed", "proposal-ready", "already-done"} for state in states
+            ),
+            "states": states,
+        }
+    return {
+        "checks": checks,
+        "all_quality_roles_planned": all(item["planned"] for item in checks.values()),
+        "all_quality_roles_completed": all(item["completed"] for item in checks.values()),
+        "release_recommendation": (
+            "ready-for-human-release-review"
+            if all(item["completed"] for item in checks.values())
+            else "not-ready-missing-or-incomplete-quality-review"
+        ),
+    }
+
+
 def run_supervisor(
     *,
     project_brief: dict[str, Any],
