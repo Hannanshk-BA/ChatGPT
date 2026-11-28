@@ -64,10 +64,12 @@ def main() -> int:
             max_workers=args.workers,
         )
         rendered = json.dumps(report, indent=2, ensure_ascii=False)
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered + "\\n", encoding="utf-8")
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered + "\n", encoding="utf-8")
         print(rendered)
-        print(f"\\nSupervisor report written to {args.output}")
+        if args.output is not None:
+            print(f"\nSupervisor report written to {args.output}")
         return 0
     except (ValueError, RuntimeErrorSafe, ModelRoutingError, IndependentRunError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
