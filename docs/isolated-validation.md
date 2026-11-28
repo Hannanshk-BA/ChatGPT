@@ -20,6 +20,6 @@ The default example runs Python unittest discovery. Copy and adapt it for each p
 
 ## Output and approval
 
-The JSON report records changed paths, each command and its result, and an overall pass/fail. The source checkout is not modified; the report explicitly records this boundary. Use `--report path/to/report.json` to save the report. Use `--keep-workspace` only when you need to inspect the disposable copy; it is retained under `artifacts/validation-workspace`.
+The JSON report records changed paths, each command and its result, and an overall pass/fail. The source checkout is not modified; the report explicitly records this boundary. Use `--report path/to/report.json` to save the report. The disposable workspace is removed automatically after validation; the source checkout remains untouched.
 
 A passing local validation is not a GitHub Actions check and does not create a commit or PR. Review the resulting report and diff, then make a separate human-approved commit/PR through the normal repository workflow. Nothing in this script can push, merge, or deploy.
