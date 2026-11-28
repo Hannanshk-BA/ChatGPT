@@ -9,7 +9,7 @@ from scripts.validate_supervisor_report import (
 COMMAND = lambda: [{
     "name": "check-patch",
     "command": [__import__("sys").executable, "-c",
-                "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1\n'"],
+                "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1' + chr(10)"],
     "timeout_seconds": 30,
 }]
 
@@ -40,7 +40,7 @@ class SupervisorValidationBridgeTests(unittest.TestCase):
             supervisor_report=self.supervisor_report, source=self.root,
             approved_task_ids={"frontend"}, commands=COMMAND(),
         )
-        self.assertTrue(report["passed"])
+        self.assertTrue(report["passed"], report["checks"])
         self.assertEqual(["frontend"], report["selected_task_ids"])
         self.assertFalse(report["main_or_source_workspace_modified"])
         self.assertFalse((self.root / "src" / "feature.py").exists())
