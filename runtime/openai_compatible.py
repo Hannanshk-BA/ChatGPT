@@ -1,8 +1,8 @@
 """Minimal OpenAI-compatible chat-completions adapter.
 
-No agent tools, shell execution, repository writes, or automatic retries are
-supported. Network access is opt-in and localhost-only unless the caller
-explicitly allows a remote HTTPS endpoint.
+No agent tools, shell execution, or repository writes are supported. Transient
+provider failures receive bounded retries. Network access is opt-in and
+localhost-only unless the caller explicitly allows a remote HTTPS endpoint.
 """
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import json
 import os
 import urllib.error
 import urllib.parse
-import urllib.request
 import time
+import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
