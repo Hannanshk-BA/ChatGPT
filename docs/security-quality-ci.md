@@ -4,7 +4,7 @@ The GitHub Actions workflow `.github/workflows/security-quality.yml` runs on pul
 
 ## Checks
 
-- **Ruff** runs selected correctness, import, and Bandit-compatible security rules over `runtime/`, `scripts/`, and `tests/`.
+- **Ruff** runs selected Python correctness and unused-code rules over `runtime/`, `scripts/`, and `tests/`.
 - **Bandit** performs Python-focused static security analysis at medium severity and confidence or higher.
 - **pip-audit** checks declared project dependencies when a supported dependency manifest is present. The current toolkit has no project dependency manifest, so this step reports that it was deferred rather than claiming a dependency audit occurred.
 
