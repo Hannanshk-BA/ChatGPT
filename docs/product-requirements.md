@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.6  
+**Version:** 0.7  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -76,6 +76,7 @@ These are targets to validate, not current performance claims:
 - Capture project brief fields: problem, target users, goals, non-goals, constraints, existing systems, and acceptance criteria.
 - Show project status, last activity, active phase, pending approvals, blockers, and recent decisions.
 - Keep projects and their artifacts isolated by owner/organization in any hosted deployment.
+- Support user-selectable project data modes: hosted persistence or local-first/local-only storage, with clear disclosure of what data is stored, synchronized, and processed in each mode.
 
 ### Planning and orchestration
 - Generate a structured task plan from an approved brief.
@@ -180,7 +181,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
 3. **Resolved for Gate A:** Use a provider-neutral repository connector architecture, with GitHub implemented first. GitLab and Bitbucket are future adapters, not day-one MVP integrations.
 4. **Resolved for Gate A:** Support both BYOK and platform-managed model access. The initial provider list, key-storage approach, billing/usage limits, and provider-specific terms remain implementation decisions requiring review.
-5. Should project data remain local by default, or may the hosted service store prompts, source snippets, and artifacts?
+5. **Resolved for Gate A:** Offer hybrid, user-selectable data handling. Users can choose hosted persistence or local-first/local-only handling, subject to clearly documented feature differences, data flows, synchronization behavior, retention, and deletion controls.
 6. What is the initial hosting and operating budget?
 7. Which project sizes and expected concurrent agent tasks should the MVP support?
 8. What should the user experience be for a reviewer who is not a project owner?
