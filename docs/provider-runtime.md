@@ -33,4 +33,4 @@ Retries are limited to HTTP 429, HTTP 5xx, and transport failures. Other HTTP er
 - The runtime does not log prompts, model responses, or API keys.
 - A health check only confirms that the provider's models endpoint responds with a `data` array; it does not prove that a selected model can successfully complete a task.
 - Provider calls may transmit prompts and project context to that provider. Review provider privacy, retention, licence, and billing terms before enabling a remote endpoint.
-- Agent patch proposals still require human review and explicit application.
+- Agent patch proposals still require human review and explicit application. See the [provider failover guide](provider-failover.md) for opt-in alternative-provider routing.
