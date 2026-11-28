@@ -9,7 +9,7 @@ from scripts.validate_supervisor_report import (
 COMMAND = lambda: [{
     "name": "check-patch",
     "command": [__import__("sys").executable, "-c",
-                "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1\\n'"],
+                "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1\n'"],
     "timeout_seconds": 30,
 }]
 
@@ -29,7 +29,7 @@ class SupervisorValidationBridgeTests(unittest.TestCase):
                     "agent": "frontend-engineer",
                     "result": {"patches": [{
                         "path": "src/feature.py", "action": "create",
-                        "content": "VALUE = 1\\n",
+                        "content": "VALUE = 1\n",
                     }]},
                 }]},
             },
