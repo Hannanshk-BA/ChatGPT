@@ -115,7 +115,8 @@ class IndependentTeamTests(unittest.TestCase):
             approved_gates={"implementation"}, invoke_for_agent=invoke_for_agent)
         self.assertEqual([], calls)
         self.assertEqual("backlog", report["tasks"][0]["state"])
-\n    def test_patch_validation_rejects_traversal_and_delete(self):
+
+    def test_patch_validation_rejects_traversal_and_delete(self):
         self.assertTrue(validate_patch_proposals(
             {"patches":[{"path":"../secret.txt","action":"create","content":"x"}]}, self.root))
         self.assertTrue(validate_patch_proposals(
