@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ai-engineering-toolkit/task.schema.json",
+  "title": "Toolkit task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "agent", "status", "depends_on", "approval_gate"],
+  "properties": {
+    "id": {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},
+    "title": {"type":"string","minLength":1},
+    "agent": {"type":"string"},
+    "status": {"enum":["backlog","ready","in_progress","blocked","review","done"]},
+    "depends_on": {"type":"array","items":{"type":"string"},"uniqueItems":true},
+    "approval_gate": {"enum":["none","scope","architecture","design","implementation","release"]},
+    "outputs": {"type":"array","items":{"type":"string"}},
+    "risk": {"enum":["low","medium","high","critical"]}
+  }
+}
