@@ -109,6 +109,14 @@ def run_pipeline(
     """Apply only approved proposals to a temporary copy, then validate that copy."""
     if not approved_task_ids:
         raise ValueError("Select at least one task with --task-id")
+    selected = [
+        task for task in proposal.get("tasks", [])
+        if task.get("task_id") in approved_task_ids
+        and isinstance(task.get("result"), dict)
+        and task["result"].get("patches")
+    ]
+    if not selected:
+        raise ValueError("No patch proposals found for the selected task IDs")
     with tempfile.TemporaryDirectory(prefix="ai-toolkit-validation-") as temporary:
         workspace = Path(temporary) / "workspace"
         copy_workspace(source.resolve(), workspace)
