@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from runtime.supervisor import (\n    build_quality_gates, build_review_bundle, run_supervisor, validate_supervisor_plan,\n)
+from runtime.supervisor import (
+    build_quality_gates, build_review_bundle, run_supervisor, validate_supervisor_plan,
+)
 from runtime.independent_team import IndependentRunError
 
 REGISTRY = {"agents": [
