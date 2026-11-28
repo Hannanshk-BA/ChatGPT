@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from runtime.supervisor import run_supervisor, validate_supervisor_plan
+from runtime.supervisor import (\n    build_quality_gates, build_review_bundle, run_supervisor, validate_supervisor_plan,\n)
 from runtime.independent_team import IndependentRunError
 
 REGISTRY = {"agents": [
@@ -71,6 +71,53 @@ class SupervisorTests(unittest.TestCase):
             ["product-planner", "frontend-engineer", "backend-engineer"], invoker.calls)
         self.assertEqual(2, report["summary"]["completed_or_proposed"])
         self.assertEqual(0, report["summary"]["failed"])
+
+
+    def test_review_bundle_consolidates_proposals_and_detects_cross_agent_conflicts(self):
+        execution = {"tasks": [
+            {"task_id": "frontend", "agent": "frontend-engineer", "state": "proposal-ready",
+             "result": {"patches": [
+                 {"path": "src/shared.py", "action": "create", "content": "frontend"},
+                 {"path": "src/ui.py", "action": "create", "content": "ui"}]}},
+            {"task_id": "backend", "agent": "backend-engineer", "state": "proposal-ready",
+             "result": {"patches": [
+                 {"path": "src/shared.py", "action": "create", "content": "backend"}]}},
+            {"task_id": "qa", "agent": "qa-engineer", "state": "completed",
+             "result": {"patches": []}},
+        ]}
+        bundle = build_review_bundle(execution)
+        self.assertEqual(2, bundle["proposal_count"])
+        self.assertEqual(2, bundle["proposed_file_count"])
+        self.assertEqual(1, bundle["conflict_count"])
+        self.assertFalse(bundle["apply_authorized"])
+        self.assertTrue(bundle["requires_human_review"])
+
+    def test_quality_gates_report_missing_and_completed_review_roles(self):
+        plan = {"tasks": [
+            {"agent": "security-reviewer"},
+            {"agent": "qa-engineer"},
+            {"agent": "code-reviewer"},
+        ]}
+        execution = {"tasks": [
+            {"agent": "security-reviewer", "state": "completed"},
+            {"agent": "qa-engineer", "state": "failed"},
+            {"agent": "code-reviewer", "state": "completed"},
+        ]}
+        gates = build_quality_gates(plan, execution)
+        self.assertTrue(gates["all_quality_roles_planned"])
+        self.assertFalse(gates["all_quality_roles_completed"])
+        self.assertEqual("not-ready-missing-or-incomplete-quality-review",
+                         gates["release_recommendation"])
+
+    def test_supervisor_report_never_authorizes_merge_or_deployment(self):
+        invoker = FakeInvoker()
+        report = run_supervisor(
+            project_brief={"project": {"name": "Demo"}},
+            registry=REGISTRY, root=self.root, invoke_for_agent=invoker,
+            approved_gates=set(), max_workers=2)
+        self.assertFalse(report["main_branch_mutation"])
+        self.assertFalse(report["merge_authorized"])
+        self.assertFalse(report["deployment_authorized"])
 
     def test_rejects_planner_output_with_dependency_cycle(self):
         bad = {"project": "Bad", "tasks": [
