@@ -34,7 +34,7 @@ A reusable, human-governed engineering framework for designing, building, testin
 | QA engineer | Unit, integration, end-to-end and regression strategy |
 | Code reviewer | Correctness, maintainability, risk and release readiness |
 
-These are role definitions. The runtime adapter can call one configured model endpoint for a selected role, but it does not automatically launch eight independent agents.
+These are role definitions. The independent worker pool gives each task a separate model request and can route roles to different configured OpenAI-compatible endpoints and models.
 
 ## Repository structure
 
@@ -44,7 +44,7 @@ catalogue/     Structured technology inventory
 docs/          Workflow, orchestration, and runtime guides
 policies/      Approval and change-control policies
 orchestration/ Agent registry, task contracts, and shared project context
-runtime/       Model adapter, sequential runner, and independent worker pool
+runtime/       Model adapters, per-agent router, and independent worker pool
 scripts/       Local validation, planning, and agent runner utilities
 standards/     Engineering, design, security, testing and licence standards
 templates/     Reusable briefs and decision records
@@ -67,7 +67,7 @@ Run `python scripts/run_team.py` to preview the example multi-role workflow. The
 
 ## Independent coding agents
 
-Run `python scripts/run_independent_team.py` to preview independent specialist workers. Add `--execute` to send separate role-specific requests concurrently; dependency waves are respected. Coding agents return create/update patch proposals rather than writing files directly. Review and apply selected proposals with `python scripts/apply_agent_proposals.py <proposal-file> --task-id <task-id>`, which requires typing `APPLY`. Protected paths and stale file updates are rejected. See [independent agents guide](docs/independent-agents.md).
+Run `python scripts/run_independent_team.py` to preview independent specialist workers. Add `--execute` to send separate role-specific requests concurrently; dependency waves are respected. Configure per-agent providers/models in a private routing JSON file based on [the example](orchestration/model-routing.example.json). Coding agents return create/update patch proposals rather than writing files directly. Review and apply selected proposals with `python scripts/apply_agent_proposals.py <proposal-file> --task-id <task-id>`, which requires typing `APPLY`. Protected paths and stale file updates are rejected. See the [independent agents guide](docs/independent-agents.md) and [per-agent routing guide](docs/per-agent-model-routing.md).
 
 ## Important execution boundary
 
