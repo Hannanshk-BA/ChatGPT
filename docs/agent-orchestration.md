@@ -11,6 +11,7 @@ This layer defines a deterministic control plane for assigning work to specialis
 - `orchestration/work-items.example.json`: example dependency graph.
 - `orchestration/task.schema.json`: task contract for future integrations.
 - `scripts/orchestrate.py`: standard-library planner and validator.
+- `runtime/openai_compatible.py` and `scripts/run_agent.py`: opt-in, analysis-only model adapter; see [runtime adapter guide](runtime-adapter.md).
 
 ## Planning rules
 
@@ -53,6 +54,10 @@ Discover → Product definition → Architecture + design → Security review �
 
 Architecture and design may proceed in parallel after product scope is accepted. Security review follows architecture and can run while design work continues. Implementation must wait for the relevant architecture, design, and implementation approvals.
 
+## Runtime adapter v1
+
+The first adapter calls one configured OpenAI-compatible chat-completions endpoint for one selected specialist role. Dry-run is the default; model execution requires an explicit flag. The model has no tools, shell, GitHub API, repository write access, or authority to approve gates. Remote endpoints require HTTPS and explicit opt-in. Model output is untrusted and requires human review. See [runtime adapter guide](runtime-adapter.md).
+
 ## Future adapters
 
-Adapters may connect to different agent runtimes, but must implement least privilege, explicit context boundaries, structured outputs, timeout/error handling, audit logs, and approval checks. No adapter is enabled by this repository alone.
+Additional adapters may connect to different agent runtimes, but must implement least privilege, explicit context boundaries, structured outputs, timeout/error handling, audit logs, and approval checks. No tool-execution adapter is enabled by this repository.
