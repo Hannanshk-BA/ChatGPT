@@ -72,6 +72,10 @@ class IndependentTeamTests(unittest.TestCase):
             {"patches":[{"path":"../secret.txt","action":"create","content":"x"}]}, self.root))
         self.assertTrue(validate_patch_proposals(
             {"patches":[{"path":"src/a.py","action":"delete","content":""}]}, self.root))
+        self.assertTrue(validate_patch_proposals(
+            {"patches":[{"path":".env","action":"create","content":"SECRET=x"}]}, self.root))
+        self.assertTrue(validate_patch_proposals(
+            {"patches":[{"path":".github/workflows/ci.yml","action":"create","content":"x"}]}, self.root))
 
     def test_apply_requires_selected_task_and_matching_hash(self):
         target = self.root/"src"/"app.py"
