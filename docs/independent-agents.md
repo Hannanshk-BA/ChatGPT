@@ -2,7 +2,7 @@
 
 ## What independent means
 
-Each ready specialist task receives its own model request, role file, task payload, and bounded context. Tasks in the same dependency wave are dispatched concurrently. Dependent tasks wait for earlier outputs.
+Each ready specialist task receives its own model request, role file, task payload, and bounded context. Tasks in the same dependency wave are dispatched concurrently. Dependent tasks wait for earlier outputs. If one worker fails or returns invalid structured output, other tasks in the same wave are still collected. Successful outputs remain in the report, the failed task is marked `failed`, and tasks that depend on it are marked `blocked-by-dependencies`. The report includes a `failed_count`; exception messages are not persisted to avoid leaking provider/request details.
 
 The default adapter can send these requests to the same configured model endpoint/model. These are independent worker sessions and request contexts, not necessarily different model vendors or model weights. Per-agent model routing is a future enhancement.
 
