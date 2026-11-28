@@ -1,4 +1,4 @@
-import tempfile, unittest
+import hashlib, tempfile, unittest
 from pathlib import Path
 from threading import Barrier, Lock
 from runtime.independent_team import (
