@@ -28,13 +28,18 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--routing", type=Path, default=ROOT / "orchestration" / "model-routing.example.json")
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--check-providers", action="store_true", help="Probe each configured provider profile and exit")
     parser.add_argument("--allow-remote-endpoint", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "agent-proposals.json")
     args = parser.parse_args()
     try:
         router = ModelRouter.from_file(
             args.routing, allow_remote_endpoint=args.allow_remote_endpoint
-        ) if args.execute else None
+        ) if args.execute or args.check_providers else None
+        if args.check_providers:
+            health = router.health_check_all()
+            print(json.dumps(health, indent=2, ensure_ascii=False))
+            return 0 if health["ok"] else 1
         report = run_independent_team(
             plan=read_json(args.plan), registry=read_json(args.agents),
             project_context=read_json(args.context), root=ROOT,
