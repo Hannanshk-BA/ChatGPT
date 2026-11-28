@@ -49,7 +49,7 @@ WORKER_RESULT = {
         {
             "path": "src/feature.py",
             "action": "create",
-            "content": "VALUE = 42\\n",
+            "content": "VALUE = 42\n",
             "rationale": "Provide the requested feature module.",
         }
     ],
