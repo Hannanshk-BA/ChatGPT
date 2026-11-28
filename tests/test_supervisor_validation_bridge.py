@@ -69,7 +69,7 @@ class SupervisorValidationBridgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at least one task"):
             run_supervisor_validation(
                 supervisor_report=self.supervisor_report, source=self.root,
-                approved_task_ids=set(), commands=COMMAND(),
+                approved_task_ids=set(), commands=build_command(),
             )
 
 
