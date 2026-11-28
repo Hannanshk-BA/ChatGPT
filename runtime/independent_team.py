@@ -16,6 +16,8 @@ from scripts.run_agent import validate_result
 
 MAX_PATCHES_PER_AGENT = 20
 MAX_PATCH_BYTES = 100_000
+BLOCKED_PATH_PARTS = {'.github', '.git', 'secrets', 'certs', 'credentials'}
+BLOCKED_NAMES = {'.env', '.env.local', '.env.production', 'id_rsa', 'id_ed25519'}
 SAFE_PATH = re.compile(r"^[A-Za-z0-9_.@/-]+$")
 
 
@@ -48,6 +50,11 @@ def validate_patch_proposals(result: dict[str, Any], workspace: Path) -> list[st
         if path in seen:
             errors.append(f"duplicate patch path: {path}")
         seen.add(path)
+        lowered_parts = {part.lower() for part in candidate.parts}
+        if lowered_parts & BLOCKED_PATH_PARTS or candidate.name.lower() in BLOCKED_NAMES:
+            errors.append(f"{prefix}.path targets a protected location")
+        if candidate.suffix.lower() in {".pem", ".key", ".p12", ".pfx"}:
+            errors.append(f"{prefix}.path targets a protected credential file")
         action = patch.get("action")
         if action not in {"create", "update"}:
             errors.append(f"{prefix}.action must be create or update")
