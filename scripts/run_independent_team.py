@@ -7,7 +7,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from runtime.independent_team import IndependentRunError, run_independent_team
-from runtime.openai_compatible import OpenAICompatibleRuntime, RuntimeConfig, RuntimeErrorSafe
+from runtime.model_router import ModelRouter, ModelRoutingError
+from runtime.openai_compatible import RuntimeErrorSafe
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
@@ -25,21 +26,22 @@ def main() -> int:
     parser.add_argument("--context", type=Path, default=ROOT / "orchestration" / "project-context.template.json")
     parser.add_argument("--approved-gate", action="append", default=[])
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--routing", type=Path, default=ROOT / "orchestration" / "model-routing.example.json")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--allow-remote-endpoint", action="store_true")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "agent-proposals.json")
     args = parser.parse_args()
     try:
-        runtime = OpenAICompatibleRuntime(RuntimeConfig.from_env(
-            allow_remote_endpoint=args.allow_remote_endpoint
-        )) if args.execute else None
+        router = ModelRouter.from_file(
+            args.routing, allow_remote_endpoint=args.allow_remote_endpoint
+        ) if args.execute else None
         report = run_independent_team(
             plan=read_json(args.plan), registry=read_json(args.agents),
             project_context=read_json(args.context), root=ROOT,
             approved_gates=set(args.approved_gate),
-            invoke=(lambda system, user: runtime.complete(
-                system_prompt=system, user_prompt=user
-            )) if runtime else None,
+            invoke_for_agent=(lambda agent_id, system, user: router.complete(
+                agent_id, system_prompt=system, user_prompt=user
+            )) if router else None,
             max_workers=args.workers,
         )
         rendered = json.dumps(report, indent=2, ensure_ascii=False)
@@ -49,7 +51,7 @@ def main() -> int:
             args.output.write_text(rendered + "\\n", encoding="utf-8")
             print(f"Proposal report written to {args.output}")
         return 0
-    except (ValueError, RuntimeErrorSafe, IndependentRunError) as exc:
+    except (ValueError, RuntimeErrorSafe, ModelRoutingError, IndependentRunError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
