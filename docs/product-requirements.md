@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.8  
+**Version:** 0.9  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -183,7 +183,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 4. **Resolved for Gate A:** Support both BYOK and platform-managed model access. The initial provider list, key-storage approach, billing/usage limits, and provider-specific terms remain implementation decisions requiring review.
 5. **Resolved for Gate A:** Offer hybrid, user-selectable data handling. Users can choose hosted persistence or local-first/local-only handling, subject to clearly documented feature differences, data flows, synchronization behavior, retention, and deletion controls.
 6. **Resolved for Gate A:** Initial hosting and operating budget target is USD $25–$100 per month. Treat this as a planning constraint, not a guaranteed operating-cost estimate; model provider usage separately and validate capacity, security, backups, and observability within the budget.
-7. Which project sizes and expected concurrent agent tasks should the MVP support?
+7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
 8. What should the user experience be for a reviewer who is not a project owner?
 9. Is a web-based diff viewer sufficient initially, or is a browser editor required later?
 10. Which export formats and retention defaults are required?
