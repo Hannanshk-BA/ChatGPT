@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -98,7 +98,7 @@ These are targets to validate, not current performance claims:
 - Never treat a passing validation report as approval to apply, merge, or deploy.
 
 ### Integrations and delivery
-- Connect GitHub repositories with least-privilege authorization.
+- Connect GitHub, GitLab, and Bitbucket repositories with least-privilege authorization through provider-specific adapters behind a provider-neutral repository integration contract.
 - Display branch, PR, commit, and CI status when integration is configured.
 - Surface test, secret scanning, code-quality, SBOM, licence, and vulnerability results.
 - Keep merge and deployment actions under explicit human control.
@@ -178,7 +178,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 
 1. **Resolved for Gate A:** Hybrid platform — hosted dashboard with a local execution agent. The dashboard provides project management, visibility, approvals, and collaboration; the local agent performs bounded repository/workspace operations under explicit user authorization.
 2. **Resolved for Gate A:** All four segments are in the target market, with solo developers and independent builders as the initial starting segment. Team, agency, and internal engineering workflows should be supported by the product direction without overloading the first-run solo experience.
-3. Should GitHub be the only repository provider in MVP, or should GitLab/Bitbucket be designed into the first connector contract?
+3. **Resolved for Gate A:** Support GitHub, GitLab, and Bitbucket from day one. Use a provider-neutral integration contract with provider-specific adapters, and validate equivalent repository, branch, pull/merge request, commit, and CI capabilities across providers.
 4. Which model providers must be supported at launch, and should users bring their own API keys?
 5. Should project data remain local by default, or may the hosted service store prompts, source snippets, and artifacts?
 6. What is the initial hosting and operating budget?
