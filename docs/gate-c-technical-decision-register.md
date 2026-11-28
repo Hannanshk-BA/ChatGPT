@@ -27,7 +27,7 @@ Decision rules:
 
 | ID | Decision area | Recommended starting point (not approved) | Status |
 |---|---|---|---|
-| C-01 | Identity and MFA | Hosted identity provider with OIDC; evaluate Supabase Auth first, require MFA/passkeys policy before launch | Open |
+| C-01 | Identity and MFA | Supabase Auth as preferred identity direction; subject to security, pricing and region validation; define MFA/passkeys policy before launch | Direction selected; validation open |
 | C-02 | Hosting | Render small Python web service + background worker; keep provider adapter portable | Open |
 | C-03 | Database | Managed PostgreSQL; evaluate Render Postgres and Supabase Postgres | Open |
 | C-04 | Queue and scheduling | PostgreSQL-backed durable job table initially; avoid a separate broker until measured need | Open |
@@ -54,9 +54,11 @@ Decision rules:
 - Advantages: greater control over identity data and deployment.
 - Risks: additional patching, backup, operational and security responsibility; likely poor fit for the initial budget and small team.
 
-**Proposed direction:** evaluate managed OIDC first, but retain an identity-provider adapter and store internal immutable user IDs. Do not let an identity vendor become the authorization system of record.
+**Human decision (2026-11-28):** Supabase Auth is selected as the preferred identity direction, subject to security, pricing and region validation. This is a preferred direction, not procurement approval or authorization to implement.
 
-**Decision needed:** provider, MFA requirement at launch, passkey support, account recovery, session expiry and organization membership policy.
+**Architecture constraints:** retain an identity-provider adapter and store internal immutable user IDs. Do not let Supabase Auth become the authorization system of record; project roles and permissions remain enforced by the toolkit API.
+
+**Validation still required:** confirm service region and data location for the intended project; review Supabase security controls, MFA/passkey support, account recovery, session configuration, data-processing terms and subprocessors; verify pricing and limits against the approved budget; document exit/export strategy. The owner must approve the validation evidence before C-01 is closed.
 
 ## 4. C-02 — Hosting and deployment
 
@@ -292,7 +294,7 @@ Please approve, reject or request changes to each recommendation. Approval of th
 
 | Decision | Proposed default for review |
 |---|---|
-| C-01 Identity | Evaluate Supabase Auth first; require MFA for project owners before public launch |
+| C-01 Identity | Supabase Auth preferred; security, pricing and region validation required before final approval |
 | C-02 Hosting | Evaluate Render first as the conventional Python baseline; keep deployment portable |
 | C-03 Database | Managed PostgreSQL |
 | C-04 Queue | PostgreSQL-backed queue initially; no separate Redis service |
@@ -319,7 +321,18 @@ Pricing and product capabilities are volatile; re-check before procurement. Sour
 - OSI approved licences: https://opensource.org/licenses
 - SPDX licence list: https://spdx.org/licenses/
 
-## 19. Exit criteria for Gate C
+## 19. Decision log
+
+### C-01 — Supabase Auth preferred direction
+
+- **Decision date:** 2026-11-28
+- **Human decision:** Select Supabase Auth as the preferred identity direction.
+- **Conditions:** Security, pricing and region validation remain mandatory.
+- **Not authorized:** Procurement, production configuration, credentials, or implementation.
+- **Next evidence:** Region/data-location confirmation, authentication/MFA capability review, account recovery and session controls, DPA/subprocessor review, current pricing/limits, and portability/exit assessment.
+- **Status:** Direction selected; validation open.
+
+## 20. Exit criteria for Gate C
 
 Gate C is ready to close only when:
 - [ ] Product owner records decisions for C-01 through C-12.
