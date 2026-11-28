@@ -73,6 +73,10 @@ Run `python scripts/run_independent_team.py` to preview independent specialist w
 
 Run `python scripts/run_supervisor.py --brief path/to/project-brief.json` for a no-call preview. Add `--execute` to have the product-planner route create a validated task plan and coordinate approved specialist workers. Every planned task requires an explicit approval gate; use repeated `--approved-gate` flags to authorize only the stages you are ready to run. The supervisor consolidates the plan, proposals, failures, blocked tasks, cross-agent patch conflicts, and security/QA/code-review gate status into one report. It prints to stdout by default and does not write into the repository unless `--output` is explicitly supplied. It cannot apply patches, commit, push, merge, or deploy; the human reviews and merges any PR. See the [engineering supervisor guide](docs/engineering-supervisor.md).
 
+## Isolated patch validation
+
+Run `python scripts/validate_agent_workspace.py <proposal-file> --task-id <task-id>` to apply selected proposals in a disposable copy and run the commands in `.ai-toolkit-validation.example.json`. The source checkout is not modified. Configure project-specific formatting, lint, type, unit, integration, build, accessibility, and E2E commands in a reviewed validation config. See [isolated validation guide](docs/isolated-validation.md).
+
 ## Important execution boundary
 
 A GitHub connection alone does not provide a running terminal, browser preview, local development server, or test runner. Run the scripts and tests in an approved local/Codex environment or CI runner. Treat model output as untrusted analysis, not evidence that code was changed or tests passed.
