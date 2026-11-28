@@ -1,0 +1,9 @@
+{
+  "commands": [
+    {
+      "name": "python-unit-tests",
+      "command": ["python", "-m", "unittest", "discover", "-s", "tests"],
+      "timeout_seconds": 300
+    }
+  ]
+}
