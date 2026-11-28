@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "project": "Example SaaS",
+  "tasks": [
+    {
+      "id": "define-product-scope",
+      "title": "Define user needs and acceptance criteria",
+      "agent": "product-planner",
+      "status": "ready",
+      "depends_on": [],
+      "approval_gate": "scope",
+      "outputs": ["project brief", "user journeys", "acceptance criteria"],
+      "risk": "low"
+    },
+    {
+      "id": "design-system",
+      "title": "Define visual system and critical screen states",
+      "agent": "ui-ux-designer",
+      "status": "backlog",
+      "depends_on": ["define-product-scope"],
+      "approval_gate": "design",
+      "outputs": ["design tokens", "component inventory", "responsive rules"],
+      "risk": "medium"
+    },
+    {
+      "id": "architecture",
+      "title": "Define architecture and trust boundaries",
+      "agent": "architect",
+      "status": "backlog",
+      "depends_on": ["define-product-scope"],
+      "approval_gate": "architecture",
+      "outputs": ["architecture overview", "data flows", "ADRs"],
+      "risk": "high"
+    },
+    {
+      "id": "security-review",
+      "title": "Review proposed architecture and threats",
+      "agent": "security-reviewer",
+      "status": "backlog",
+      "depends_on": ["architecture"],
+      "approval_gate": "none",
+      "outputs": ["threat model", "security findings"],
+      "risk": "high"
+    },
+    {
+      "id": "implementation-plan",
+      "title": "Break approved design and architecture into implementation slices",
+      "agent": "architect",
+      "status": "backlog",
+      "depends_on": ["design-system", "security-review"],
+      "approval_gate": "implementation",
+      "outputs": ["implementation plan", "test matrix"],
+      "risk": "medium"
+    }
+  ]
+}
