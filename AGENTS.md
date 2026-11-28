@@ -34,7 +34,7 @@ Drafts and analysis may be prepared without approval. Repository writes must fol
 7. Report changes, tests run/not run, risks, and approvals needed.
 
 ## Specialist collaboration
-Role files in agents/ are task instructions. Roles may be performed sequentially or assigned to separate agents. Never imply parallel agents or execution unless it occurred.
+Role files in agents/ are task instructions. Independent workers may receive separate model requests concurrently when the dependency graph permits. Workers return patch proposals; they do not receive shell, filesystem, GitHub, or deployment tools. Human review is required before applying proposals. Never imply parallel agents or execution unless it occurred.
 
 ## Engineering report
 Include goal/scope, decisions/assumptions, files changed, checks and results, unresolved risks, and next approval gate.
