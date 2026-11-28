@@ -47,7 +47,11 @@ class ModelRouter:
         return profile_name
 
     def runtime_for(self, agent_id: str) -> OpenAICompatibleRuntime:
-        profile_name = self.profile_for(agent_id)
+        return self.runtime_for_profile(self.profile_for(agent_id))
+
+    def runtime_for_profile(self, profile_name: str) -> OpenAICompatibleRuntime:
+        if profile_name not in self.profiles:
+            raise ModelRoutingError(f"Unknown model profile: {profile_name}")
         if profile_name in self._runtimes:
             return self._runtimes[profile_name]
         profile = self.profiles[profile_name]
@@ -70,6 +74,8 @@ class ModelRouter:
             api_key_env=api_key_env,
             timeout_seconds=timeout,
             max_output_tokens=max_tokens,
+            retry_attempts=int(os.getenv(profile.get("retry_attempts_env", "AI_TOOLKIT_RETRY_ATTEMPTS"), "2")),
+            retry_backoff_seconds=float(os.getenv(profile.get("retry_backoff_env", "AI_TOOLKIT_RETRY_BACKOFF_SECONDS"), "0.5")),
             allow_remote_endpoint=self.allow_remote_endpoint and remote_allowed_by_profile,
         )
         try:
@@ -81,6 +87,15 @@ class ModelRouter:
             raise ModelRoutingError(f"Invalid endpoint for profile {profile_name}: {exc}") from exc
         self._runtimes[profile_name] = runtime
         return runtime
+
+    def health_check_all(self) -> dict[str, Any]:
+        results: dict[str, Any] = {}
+        for profile_name in sorted(self.profiles):
+            try:
+                results[profile_name] = self.runtime_for_profile(profile_name).health_check()
+            except (ModelRoutingError, RuntimeErrorSafe) as exc:
+                results[profile_name] = {"ok": False, "error": str(exc)}
+        return {"ok": all(item.get("ok") is True for item in results.values()), "profiles": results}
 
     def complete(self, agent_id: str, *, system_prompt: str, user_prompt: str) -> dict[str, Any]:
         runtime = self.runtime_for(agent_id)
