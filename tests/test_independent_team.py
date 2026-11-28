@@ -1,0 +1,101 @@
+import hashlib, tempfile, unittest
+from pathlib import Path
+from threading import Barrier, Lock
+from runtime.independent_team import (
+    IndependentRunError, apply_approved_patches, run_independent_team,
+    validate_independent_plan, validate_patch_proposals,
+)
+
+AGENTS = {"agents": [
+    {"id":"frontend-engineer","role_file":"agents/frontend-engineer.md"},
+    {"id":"backend-engineer","role_file":"agents/backend-engineer.md"},
+    {"id":"qa-engineer","role_file":"agents/qa-engineer.md"}
+]}
+PLAN = {"project":"Independent workers test","tasks":[
+    {"id":"frontend","title":"Build frontend slice","agent":"frontend-engineer",
+     "status":"ready","depends_on":[],"approval_gate":"implementation"},
+    {"id":"backend","title":"Build backend slice","agent":"backend-engineer",
+     "status":"ready","depends_on":[],"approval_gate":"implementation"},
+    {"id":"qa","title":"Review both slices","agent":"qa-engineer",
+     "status":"backlog","depends_on":["frontend","backend"],"approval_gate":"none"}
+]}
+CONTEXT = {"project":{"name":"Demo"}}
+RESULT = {"status":"completed","summary":"Reviewed","outputs":["analysis"],
+          "assumptions":[],"open_questions":[],"risks":[],"next_tasks":[],"patches":[]}
+
+class IndependentTeamTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        (self.root/"agents").mkdir()
+        for name in ("frontend-engineer","backend-engineer","qa-engineer"):
+            (self.root/"agents"/f"{name}.md").write_text(f"{name} role")
+
+    def test_independent_tasks_overlap_and_dependent_task_waits(self):
+        barrier, lock = Barrier(2), Lock()
+        first_wave_calls = 0
+        seen = []
+        def invoke(system, user):
+            nonlocal first_wave_calls
+            with lock:
+                first_wave_calls += 1
+                ordinal = first_wave_calls
+                seen.append(user)
+            if ordinal <= 2:
+                barrier.wait(timeout=2)
+            return dict(RESULT)
+        report = run_independent_team(
+            plan=PLAN, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates={"implementation"}, invoke=invoke, max_workers=2)
+        self.assertEqual(3, len(seen))
+        self.assertEqual("independent-workers", report["mode"])
+        self.assertEqual(["backend","frontend","qa"],
+                         [item["task_id"] for item in report["tasks"]])
+
+    def test_dry_run_never_invokes_model(self):
+        report = run_independent_team(
+            plan=PLAN, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates={"implementation"}, invoke=None)
+        self.assertEqual("dry-run", report["mode"])
+        self.assertEqual(3, len(report["tasks"]))
+
+    def test_unapproved_gate_blocks_task_and_dependents(self):
+        report = run_independent_team(
+            plan=PLAN, registry=AGENTS, project_context=CONTEXT, root=self.root,
+            approved_gates=set(), invoke=None)
+        states = {item["task_id"]: item["state"] for item in report["tasks"]}
+        self.assertEqual("awaiting-human-approval", states["frontend"])
+        self.assertEqual("awaiting-human-approval", states["backend"])
+        self.assertEqual("blocked-by-dependencies", states["qa"])
+
+    def test_patch_validation_rejects_traversal_and_delete(self):
+        self.assertTrue(validate_patch_proposals(
+            {"patches":[{"path":"../secret.txt","action":"create","content":"x"}]}, self.root))
+        self.assertTrue(validate_patch_proposals(
+            {"patches":[{"path":"src/a.py","action":"delete","content":""}]}, self.root))
+
+    def test_apply_requires_selected_task_and_matching_hash(self):
+        target = self.root/"src"/"app.py"
+        target.parent.mkdir()
+        target.write_text("old")
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        proposal = {"tasks":[{"task_id":"frontend","result":{"patches":[
+            {"path":"src/app.py","action":"update","expected_sha256":digest,
+             "content":"new","rationale":"test"}]}}]}
+        changed = apply_approved_patches(
+            proposal=proposal, workspace=self.root, approved_task_ids={"frontend"})
+        self.assertEqual(["src/app.py"], changed)
+        self.assertEqual("new", target.read_text())
+
+    def test_stale_hash_rejects_overwrite(self):
+        target = self.root/"app.py"
+        target.write_text("newer")
+        proposal = {"tasks":[{"task_id":"frontend","result":{"patches":[
+            {"path":"app.py","action":"update","expected_sha256":"0"*64,
+             "content":"overwrite","rationale":"test"}]}}]}
+        with self.assertRaises(IndependentRunError):
+            apply_approved_patches(proposal=proposal, workspace=self.root,
+                                   approved_task_ids={"frontend"})
+        self.assertEqual("newer", target.read_text())
+
+if __name__ == "__main__":
+    unittest.main()
