@@ -6,12 +6,13 @@ from scripts.validate_supervisor_report import (
     extract_review_proposal, run_supervisor_validation,
 )
 
-COMMAND = lambda: [{
-    "name": "check-patch",
-    "command": [__import__("sys").executable, "-c",
-                "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1' + chr(10)"],
-    "timeout_seconds": 30,
-}]
+def build_command():
+    return [{
+        "name": "check-patch",
+        "command": [__import__("sys").executable, "-c",
+                    "from pathlib import Path; assert Path('src/feature.py').read_text() == 'VALUE = 1' + chr(10)"],
+        "timeout_seconds": 30,
+    }]
 
 
 class SupervisorValidationBridgeTests(unittest.TestCase):
@@ -38,7 +39,7 @@ class SupervisorValidationBridgeTests(unittest.TestCase):
     def test_selected_supervisor_proposal_runs_in_isolated_workspace(self):
         report = run_supervisor_validation(
             supervisor_report=self.supervisor_report, source=self.root,
-            approved_task_ids={"frontend"}, commands=COMMAND(),
+            approved_task_ids={"frontend"}, commands=build_command(),
         )
         self.assertTrue(report["passed"], report["checks"])
         self.assertEqual(["frontend"], report["selected_task_ids"])
