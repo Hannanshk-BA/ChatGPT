@@ -1,6 +1,6 @@
 # Product Requirements Document — AI Engineering Toolkit
 
-**Version:** 0.10  
+**Version:** 0.11  
 **Status:** Gate A audience decision recorded; remaining scope decisions pending  
 **Date:** 2026-11-28  
 **Product:** AI Engineering Toolkit  
@@ -92,7 +92,8 @@ These are targets to validate, not current performance claims:
 - Prevent workers from granting themselves tools or expanding permissions.
 
 ### Proposal review and validation
-- Display proposed file changes, rationale, expected file hashes, and task provenance.
+- Display proposed file changes, rationale, expected file hashes, and task provenance in a read-only diff viewer.
+- Provide a controlled browser-based editing experience for authorized users, with explicit save/patch proposals, version checks, audit history, and re-validation before changes can be accepted.
 - Detect conflicting proposals and stale updates.
 - Require explicit human selection before isolated validation.
 - Show validation commands, outcomes, rejected changes, and limitations.
@@ -185,7 +186,7 @@ These are deliberately unresolved; do not silently turn them into product decisi
 6. **Resolved for Gate A:** Initial hosting and operating budget target is USD $25–$100 per month. Treat this as a planning constraint, not a guaranteed operating-cost estimate; model provider usage separately and validate capacity, security, backups, and observability within the budget.
 7. **Resolved for Gate A:** Plan for up to 5 active projects per user and up to 5 concurrent specialist agents per project. These are initial design targets, not performance guarantees; implementation must enforce limits and queue or reject excess work clearly.
 8. **Resolved for Gate A:** A reviewer can view review materials, add comments and feedback, and record review decisions, but cannot approve major gates. The project owner retains final approval authority.
-9. Is a web-based diff viewer sufficient initially, or is a browser editor required later?
+9. **Resolved for Gate A:** Include both a diff viewer and controlled browser-based editing in the product direction. The MVP must preserve explicit proposal review, version/conflict checks, audit history, and isolated re-validation; editing does not grant merge or release authority.
 10. Which export formats and retention defaults are required?
 
 ## 11. Human approval gates
