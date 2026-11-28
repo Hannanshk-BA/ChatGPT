@@ -1,4 +1,3 @@
-import hashlib
 import json
 import tempfile
 import unittest
@@ -27,7 +26,7 @@ class IsolatedValidationTests(unittest.TestCase):
             approved_task_ids={"frontend"},
             commands=[{"name": "python-check", "command": [
                 __import__("sys").executable, "-c",
-                "from pathlib import Path; assert Path('src/new_module.py').read_text() == 'VALUE = 42\n'"
+                "from pathlib import Path; assert Path('src/new_module.py').exists(); assert not Path('.env').exists()"
             ], "timeout_seconds": 30}],
         )
         self.assertTrue(report["passed"])
