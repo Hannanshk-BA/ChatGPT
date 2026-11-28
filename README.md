@@ -44,7 +44,7 @@ catalogue/     Structured technology inventory
 docs/          Workflow, orchestration, and runtime guides
 policies/      Approval and change-control policies
 orchestration/ Agent registry, task contracts, and shared project context
-runtime/       Opt-in, analysis-only model runtime adapter
+runtime/       Opt-in model adapter and sequential team runner
 scripts/       Local validation, planning, and agent runner utilities
 standards/     Engineering, design, security, testing and licence standards
 templates/     Reusable briefs and decision records
@@ -60,6 +60,10 @@ Run `python scripts/orchestrate.py` to validate the example work plan and print 
 ## Runtime adapter
 
 Run `python scripts/run_agent.py --task-id define-product-scope` for a dry-run prompt preview. Add `--execute` only after configuring a trusted OpenAI-compatible endpoint and reviewing the data/privacy/cost implications. Remote endpoints require HTTPS and `--allow-remote-endpoint`. The model has no tools or repository write access. See [runtime adapter guide](docs/runtime-adapter.md).
+
+## Sequential specialist team runner
+
+Run `python scripts/run_team.py` to preview the example multi-role workflow. The runner uses one configured model endpoint sequentially with different specialist role instructions; it is not eight separate autonomous model processes. It stops at unapproved approval gates. Add `--execute` only after reviewing endpoint privacy, model terms, and inference costs. See [team runner guide](docs/multi-agent-team-runner.md).
 
 ## Important execution boundary
 
