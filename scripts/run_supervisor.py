@@ -39,7 +39,8 @@ def main() -> int:
     parser.add_argument("--execute", action="store_true",
                         help="Call the planner and approved specialist workers; otherwise exit without calls")
     parser.add_argument("--allow-remote-endpoint", action="store_true")
-    parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "supervisor-report.json")
+    parser.add_argument("--output", type=Path, default=None,
+                        help="Optional report path; default is stdout only (no workspace files written)")
     args = parser.parse_args()
 
     if not args.execute:
