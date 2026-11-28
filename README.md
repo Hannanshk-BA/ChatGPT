@@ -17,7 +17,8 @@ A reusable, human-governed engineering framework for designing, building, testin
 2. Read [the workflow](docs/workflow.md) for the delivery lifecycle and approval gates.
 3. Read [the architecture standard](standards/architecture.md) and [design system standard](standards/design-system.md).
 4. Use the role files in [agents/](agents/) to delegate specialist reviews or work.
-5. Use [the licence policy](standards/licensing.md) before adopting any tool, library, model, template, or asset.
+5. Review the [technology catalogue](docs/technology-catalogue.md) and structured [tool inventory](catalogue/tools.json).
+6. Use [the licence policy](standards/licensing.md) before adopting any tool, library, model, template, or asset.
 
 ## Specialist roles
 
@@ -38,11 +39,18 @@ These are role definitions, not a claim that independent agents are automaticall
 
 ```text
 agents/       Specialist role instructions
+catalogue/    Structured technology inventory
 docs/         Workflow and reusable project artefacts
 policies/     Approval and change-control policies
+scripts/      Local validation utilities
 standards/    Engineering, design, security, testing and licence standards
 templates/    Reusable briefs and decision records
+tests/        Tests for toolkit utilities
 ```
+
+## Catalogue validation
+
+Run `python scripts/verify_catalogue.py` to validate local catalogue metadata. This is a fail-closed check against a small reviewed SPDX allowlist; it does not fetch upstream licences or replace a version-specific human review.
 
 ## Important execution boundary
 
