@@ -29,7 +29,7 @@ Decision rules:
 |---|---|---|---|
 | C-01 | Identity and MFA | Supabase Auth as preferred identity direction; subject to security, pricing and region validation; define MFA/passkeys policy before launch | Direction selected; validation open |
 | C-02 | Hosting | Provisional split: Render Singapore for Python application compute + Supabase Mumbai for Auth/Postgres/core storage; Cloudflare optional edge layer | Direction selected; validation open |
-| C-03 | Database | Managed PostgreSQL; evaluate Render Postgres and Supabase Postgres | Open |
+| C-03 | Database | Supabase managed PostgreSQL in Mumbai, aligned with C-01/C-02; validation open | Direction selected; validation open |
 | C-04 | Queue and scheduling | PostgreSQL-backed durable job table initially; avoid a separate broker until measured need | Open |
 | C-05 | Artifact storage | S3-compatible object storage behind an adapter; local-only remains local | Open |
 | C-06 | Local agent | Python CLI/daemon first, signed release and explicit workspace binding; desktop shell deferred | Open |
@@ -112,21 +112,38 @@ This records a preferred direction only. It is **not** final vendor approval, pr
  
 ## 5. C-03 — Database
 
-**Recommended starting point:** managed PostgreSQL as the durable source of truth for users, organizations, projects, permissions, task state, approval records, audit metadata, usage and deletion jobs.
+**Human decision (2026-11-28):** Select **Supabase managed PostgreSQL in Mumbai (`ap-south-1`)** as the preferred database direction, aligning the primary database with the selected Supabase Auth direction (C-01) and provisional split-hosting direction (C-02).
 
-Candidate managed services:
-- Render Postgres: conventional pairing with Render compute; compare the smallest paid instance and backup/restore capabilities.
-- Supabase Postgres: integrated with Supabase Auth and storage; Pro plan currently starts at $25/month, with compute credit and usage-based extras.
+This is a preferred direction only. C-03 remains open pending technical, security, regional-processing, resilience and cost validation. It does not authorize procurement, project creation, credentials or implementation.
 
-Requirements:
-- Tenant/project IDs on all tenant-owned records.
-- Server-side authorization and row/object-level isolation tests.
-- Migration history and reproducible schema changes.
-- Encrypted transport, restricted network access, least-privilege database roles.
-- Backup schedule, restore drill, retention and deletion semantics documented.
-- No source-code or prompt-content storage for local-only projects unless explicitly authorized.
+### Why this direction
 
-Do not select SQLite for the hosted multi-user control-plane database without a separate architecture review; the accepted design needs concurrent task state, auditability and a durable hosted service.
+- Keeps the primary database in the same selected region as Supabase Auth and core Storage.
+- Avoids an additional cross-region hop between the application database and authentication/data services.
+- Provides managed PostgreSQL rather than introducing a separate database technology.
+- Preserves PostgreSQL portability through standard schema migrations, SQL and documented export/restore procedures.
+
+### Required database boundaries
+
+- PostgreSQL is the durable source of truth for users' internal IDs, organizations, projects, roles, permissions, task state, approval records, audit metadata, usage and deletion jobs.
+- The toolkit API remains the authorization authority. Supabase Auth authenticates users; project roles and permissions must be enforced server-side by the API.
+- Define whether Row Level Security (RLS) is an additional defence-in-depth control. If used, test every tenant/project policy and ensure privileged service credentials never reach browsers or local agents.
+- Use separate least-privilege database roles for migrations, application runtime and operational maintenance.
+- Require encrypted connections, restricted credentials, connection pooling appropriate to the deployment topology, migration history and reproducible schema changes.
+- Local-only projects must not persist source code, prompts or artifacts in hosted PostgreSQL unless the user explicitly changes the data mode.
+
+### Validation required before C-03 can close
+
+1. Confirm that the selected Supabase plan and project configuration support the required Mumbai region and database compute size.
+2. Validate current database compute pricing, included credits, storage, egress, backup/PITR options, connection limits and any plan-level restrictions against the USD $25–$100/month infrastructure target.
+3. Confirm backup retention and location, point-in-time recovery availability and price, restore/export procedures, and perform a restore drill before production.
+4. Test connection pooling and concurrent connection behavior from Render Singapore; establish latency, timeout, retry and failure-mode expectations.
+5. Review Supabase database security controls, network restrictions, TLS, service-role key handling, audit capabilities and operational access.
+6. Define and test tenant isolation, project authorization and (if adopted) RLS policies, including negative tests for cross-tenant reads/writes.
+7. Review the DPA, subprocessors, regional processing exceptions and support access; document any data that may be processed outside Mumbai.
+8. Document an exit path using PostgreSQL-compatible schema/data exports and a tested restore to an independent PostgreSQL environment.
+
+**Status:** Supabase PostgreSQL in Mumbai selected as preferred direction; validation open. No procurement or implementation authorization.
 
 ## 6. C-04 — Queue and task scheduling
 
@@ -322,7 +339,7 @@ Please approve, reject or request changes to each recommendation. Approval of th
 |---|---|
 | C-01 Identity | Supabase Auth preferred; security, pricing and region validation required before final approval |
 | C-02 Hosting | Provisional split: Render Singapore compute + Supabase Mumbai core data; Cloudflare optional; validate cross-region flows and total cost |
-| C-03 Database | Managed PostgreSQL |
+| C-03 Database | Supabase managed PostgreSQL in Mumbai; validate compute, security, backups, cross-region connectivity and exit path |
 | C-04 Queue | PostgreSQL-backed queue initially; no separate Redis service |
 | C-05 Storage | S3-compatible adapter; Supabase Storage if Supabase chosen, otherwise compare R2 |
 | C-06 Agent | Python CLI/daemon first; defer desktop shell |
@@ -358,7 +375,7 @@ Pricing and product capabilities are volatile; re-check before procurement. Sour
 - **Next evidence:** Region/data-location confirmation, authentication/MFA capability review, account recovery and session controls, DPA/subprocessor review, current pricing/limits, and portability/exit assessment.
 - **Status:** Direction selected; validation open.
 
-### C-02 — Provisional split hosting direction\n\n- **Decision date:** 2026-11-28\n- **Human decision:** Choose Render Singapore for Python API/worker compute and Supabase Mumbai for Auth, PostgreSQL and core Storage; Cloudflare is optional, not selected as primary hosting.\n- **Conditions:** Validate cross-region data flows, latency, security, regional processing exceptions, backups/deletion, service limits and total monthly cost.\n- **Not authorized:** Procurement, paid subscriptions, credentials, infrastructure creation, deployment or runtime implementation.\n- **Status:** Direction selected provisionally; validation open.\n\n## 20. Exit criteria for Gate C
+### C-02 — Provisional split hosting direction\n\n- **Decision date:** 2026-11-28\n- **Human decision:** Choose Render Singapore for Python API/worker compute and Supabase Mumbai for Auth, PostgreSQL and core Storage; Cloudflare is optional, not selected as primary hosting.\n- **Conditions:** Validate cross-region data flows, latency, security, regional processing exceptions, backups/deletion, service limits and total monthly cost.\n- **Not authorized:** Procurement, paid subscriptions, credentials, infrastructure creation, deployment or runtime implementation.\n- **Status:** Direction selected provisionally; validation open.\n\n### C-03 — Supabase PostgreSQL preferred direction\n\n- **Decision date:** 2026-11-28\n- **Human decision:** Select Supabase managed PostgreSQL in Mumbai (`ap-south-1`) as the preferred database direction.\n- **Conditions:** Validate region/plan, compute and usage pricing, connection pooling, security/tenant isolation, backup and restore, DPA/regional processing and PostgreSQL portability.\n- **Not authorized:** Procurement, project creation, credentials, infrastructure or implementation.\n- **Status:** Direction selected; validation open.\n\n## 20. Exit criteria for Gate C
 
 Gate C is ready to close only when:
 - [ ] Product owner records decisions for C-01 through C-12.
